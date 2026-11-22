@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "predictive-maintenance-platform"
+version = "0.1.0"
+description = "Predictive Maintenance & Industrial Intelligence Platform (batch + streaming, shared core)"
+readme = "README.md"
+requires-python = ">=3.11"
+# Runtime dependencies for the shared core. Heavier packages (scikit-learn, xgboost,
+# shap, boto3, aws-cdk-lib) are added in the phase that first needs them.
+dependencies = [
+    "pydantic>=2.7,<3",
+    "pandas>=2.2,<4",
+    "numpy>=1.26,<3",
+    "PyYAML>=6.0,<7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0,<10",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"

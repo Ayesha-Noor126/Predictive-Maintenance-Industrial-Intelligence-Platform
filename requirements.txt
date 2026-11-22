@@ -1,0 +1,7 @@
+# Phase 1 dependencies (version ranges kept compatible; pin exact versions with
+# `pip freeze > requirements.lock` once your environment is working).
+pydantic>=2.7,<3
+pandas>=2.2,<4
+numpy>=1.26,<3
+PyYAML>=6.0,<7
+pytest>=8.0,<10

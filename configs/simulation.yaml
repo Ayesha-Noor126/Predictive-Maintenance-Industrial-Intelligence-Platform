@@ -1,0 +1,6 @@
+# Used from Phase 6. Placeholder so the config layout is settled now.
+num_machines: 3
+interval_seconds: 2
+duration_seconds: 120
+scenario: normal         # normal | abnormal | high_risk
+random_seed: 42

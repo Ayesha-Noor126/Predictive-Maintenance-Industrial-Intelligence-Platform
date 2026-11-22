@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+cdk.out/
+node_modules/
+.DS_Store
+# Data and models stay out of git (raw data is re-downloadable)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/sample/
+*.joblib
+*.pkl

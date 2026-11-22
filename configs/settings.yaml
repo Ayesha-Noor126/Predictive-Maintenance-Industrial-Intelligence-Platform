@@ -1,0 +1,10 @@
+# Global application settings. Environment variables (see .env.example) override these.
+run_mode: local          # local | aws
+
+risk_thresholds:
+  medium: 0.30           # probability >= medium -> MEDIUM
+  high: 0.60             # probability >= high   -> HIGH
+  # NOTE: placeholders only. Phase 4 tunes the real threshold from PR curves.
+
+logging:
+  level: INFO
