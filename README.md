@@ -11,7 +11,8 @@ same Pydantic data contract, same validation, same feature engineering, same mod
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+source .venv/bin/activate    
+. .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"            # or: pip install -r requirements.txt
 cp .env.example .env               # Windows: copy .env.example .env
 pytest
@@ -20,7 +21,7 @@ pytest
 ## Progress checklist
 
 - [x] **Phase 1: Foundation and shared data contract** (schemas, validation, 26 tests passing)
-- [ ] Phase 2: Batch ingestion and S3 data lake
+- [x] **Phase 2: Batch ingestion and S3 data lake** (CSV adapter, profiling, ingestion pipeline, local data lake, S3 upload — 53 tests passing)
 - [ ] Phase 3: Processing and shared feature engineering
 - [ ] Phase 4: ML training and evaluation
 - [ ] Phase 5: Unified prediction service
@@ -39,6 +40,16 @@ Nothing has been deployed to AWS. No AWS account is needed for Phase 1.
 | `schemas/prediction_schema.py` | `PredictionResult`: the single output contract for batch and streaming |
 | `schemas/validation.py` | `validate_record`, `validate_batch`, `validate_json`: return valid and invalid records, never drop silently |
 
+## Phase 2 contents
+
+| File | Purpose |
+|---|---|
+| `ingestion/csv_adapter.py` | `load_ai4i_csv`: reads AI4I CSV, maps columns → `SensorReading` fields, generates synthetic timestamps/IDs, separates target labels |
+| `ingestion/batch_ingestion.py` | `run_batch_ingestion`: orchestrates read → adapt → validate → store to local data lake |
+| `storage/local_storage.py` | `LocalDataLakeStorage`: writes validated JSONL, rejected JSONL, and labels CSV to local directory tree mirroring the S3 layout |
+| `scripts/profile_dataset.py` | Profiles AI4I CSV, verifies schema range compatibility, saves report to `docs/dataset_profile.md` |
+| `docs/dataset_profile.md` | Generated profile report: all 10,000 rows fit Phase 1 schema ranges, zero nulls, zero constraint violations |
+
 ## How batch and streaming share one schema
 
 ```
@@ -51,10 +62,10 @@ Real IoT device (future) --same JSON--> identical path
 Only the adapters differ. A future IoT device just needs to publish the same JSON shape.
 For AI4I rows, `machine_id` and `timestamp` are generated, and `is_synthetic_metadata=True` marks them.
 
-## Known assumptions to verify in Phase 2
+## Verified in Phase 2
 
 Validation ranges in `sensor_schema.py` are intentionally wider than the published AI4I ranges and were
-**not yet checked against your real CSV** (the dataset could not be downloaded in the build environment).
-Phase 2 starts by profiling the actual file.
+**verified against the real CSV** in Phase 2 profiling (see `docs/dataset_profile.md`).
+All 10,000 rows fit within the schema ranges. No adjustments were needed.
 
 See `docs/implementation_roadmap.md` for the full step-by-step plan.
