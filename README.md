@@ -23,7 +23,8 @@ pytest
 - [x] **Phase 1: Foundation and shared data contract** (schemas, validation, 26 tests passing)
 - [x] **Phase 2: Batch ingestion and S3 data lake** (CSV adapter, profiling, ingestion pipeline, local data lake, S3 upload — 53 tests passing)
 - [x] **Phase 3: Processing and shared feature engineering** (cleaning, domain features, Parquet, S3 features, streaming parity — 67 tests passing)
-- [ ] Phase 4: ML training and evaluation
+- [x] **Phase 4: ML training and evaluation** (LogReg, RandomForest, XGBoost, PR-AUC, threshold tuning, SHAP explanations — 75 tests passing)
+- [ ] Phase 5: Unified prediction service
 - [ ] Phase 5: Unified prediction service
 - [ ] Phase 6: Real-time streaming
 - [ ] Phase 7: Maintenance intelligence
@@ -60,6 +61,17 @@ Nothing has been deployed to AWS. No AWS account is needed for Phase 1.
 | `storage/s3_storage.py` | Added `upload_features`: syncs Parquet feature store to `s3://<bucket>/processed/features/features.parquet` |
 | `scripts/run_feature_pipeline.py` | End-to-end execution of cleaning + feature engineering + Parquet storage + optional S3 upload |
 | `aws/glue/batch_etl.py` | AWS Glue batch job script replicating the identical ETL pipeline in the cloud |
+
+## Phase 4 contents
+
+| File | Purpose |
+|---|---|
+| `ml/train.py` | Stratified 70/15/15 splitting; baseline Logistic Regression with StandardScaler pipeline; Random Forest; XGBoost with `scale_pos_weight` |
+| `ml/evaluate.py` | Comprehensive metrics: PR-AUC, ROC-AUC, F1, Precision, Recall, confusion matrix; decision threshold optimizer |
+| `ml/explain.py` | SHAP explainer wrapper: computes top contributing features directly into Phase 1 `FeatureContribution` schema |
+| `ml/model_loader.py` | `ModelArtifact` & `ModelMetadata` serializer/deserializer via Joblib and JSON |
+| `ml/predict.py` | Inference & risk classification engine (`RiskLevel.LOW`, `MEDIUM`, `HIGH`) with integrated SHAP explanations |
+| `scripts/run_training.py` | Training runner: compares models on PR-AUC, selects best model (Random Forest), tunes threshold, evaluates on test set, exports artifact |
 
 ## How batch and streaming share one schema
 

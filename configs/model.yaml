@@ -1,10 +1,27 @@
 # Used from Phase 4. Placeholder so the config layout is settled now.
 target: machine_failure
 features:
-  - machine_type
   - air_temperature_k
   - process_temperature_k
   - rotational_speed_rpm
   - torque_nm
   - tool_wear_min
+  - temp_difference_k
+  - mechanical_power_w
+  - overstrain_factor
+  - machine_type_H
+  - machine_type_L
+  - machine_type_M
 random_seed: 42
+
+models:
+  baseline: LogisticRegression
+  candidates:
+    - RandomForest
+    - XGBoost
+
+selection_metric: pr_auc
+evaluation_split:
+  train: 0.70
+  val: 0.15
+  test: 0.15

@@ -36,7 +36,7 @@ Rule: finish and test each phase locally before touching the next. Do the AWS se
 | 1 | Schemas, validation, tests (**done**) | No | None |
 | 2 | Profile AI4I CSV, CSV adapter, validate, local data lake, S3 upload (**done** — 53 tests) | S3 at the end | Negligible |
 | 3 | Cleaning, shared feature engineering, Parquet, Glue ETL (**done** — 67 tests) | Glue at the end | Low |
-| 4 | Train locally with scikit-learn (LogReg, RandomForest, XGBoost), PR-AUC, threshold, SHAP | No | None |
+| 4 | Train locally with scikit-learn (LogReg, RandomForest, XGBoost), PR-AUC, threshold tuning, SHAP (**done** — 75 tests) | No | None |
 | 5 | Prediction service with a local-model backend and a SageMaker backend behind one interface | Later | None locally |
 | 6 | Simulator, local stream mode first, then Kinesis, Lambda, Firehose archive | Yes | Low, if cleaned up |
 | 7 | Rule engine, then Knowledge Base and Bedrock | Yes | **OpenSearch Serverless is costly** |
