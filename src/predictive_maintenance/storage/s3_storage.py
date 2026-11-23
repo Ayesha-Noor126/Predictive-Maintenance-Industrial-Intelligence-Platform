@@ -84,3 +84,11 @@ class S3DataLakeStorage:
             uploaded["labels"] = self.upload_file(report.labels_path, s3_key)
 
         return uploaded
+
+    def upload_features(
+        self,
+        features_path: str | Path,
+        s3_key: str = "processed/features/features.parquet",
+    ) -> str:
+        """Upload engineered features Parquet file to S3."""
+        return self.upload_file(features_path, s3_key)

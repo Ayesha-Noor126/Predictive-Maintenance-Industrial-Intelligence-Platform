@@ -82,3 +82,17 @@ class LocalDataLakeStorage:
         labels_df.to_csv(out_path, index=False)
         logger.info("Wrote labels (%d rows) to %s", len(labels_df), out_path)
         return out_path
+
+    def write_features(
+        self,
+        features_df: pd.DataFrame,
+        filename: str = "features.parquet",
+    ) -> Path:
+        """Write engineered features as an Apache Parquet file for model training (Phase 4)."""
+        out_dir = self._base / "processed" / "features"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        out_path = out_dir / filename
+
+        features_df.to_parquet(out_path, index=False, engine="pyarrow")
+        logger.info("Wrote features (%d rows × %d columns) to %s", len(features_df), len(features_df.columns), out_path)
+        return out_path

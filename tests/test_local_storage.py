@@ -84,3 +84,16 @@ class TestWriteLabels:
         loaded = pd.read_csv(path)
         assert len(loaded) == 2
         assert list(loaded.columns) == ["UDI", "Machine failure"]
+
+
+class TestWriteFeatures:
+    def test_creates_parquet_file(self, tmp_path):
+        storage = LocalDataLakeStorage(tmp_path)
+        df = pd.DataFrame({"air_temperature_k": [298.1, 298.2], "temp_difference_k": [10.5, 10.5]})
+        path = storage.write_features(df)
+
+        assert path.exists()
+        assert path.suffix == ".parquet"
+        loaded = pd.read_parquet(path)
+        assert len(loaded) == 2
+        assert list(loaded.columns) == ["air_temperature_k", "temp_difference_k"]

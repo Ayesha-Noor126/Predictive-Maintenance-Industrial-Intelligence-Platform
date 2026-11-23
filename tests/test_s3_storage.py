@@ -75,3 +75,14 @@ def test_upload_batch_artifacts(s3_storage, mock_s3_client, tmp_path):
     assert "labels" in uploaded
     assert "rejected" not in uploaded
     assert mock_s3_client.upload_file.call_count == 3
+
+
+def test_upload_features(s3_storage, mock_s3_client, tmp_path):
+    feat_file = tmp_path / "features.parquet"
+    feat_file.write_text("parquet-bytes")
+
+    uri = s3_storage.upload_features(feat_file)
+    assert uri == "s3://test-bucket/processed/features/features.parquet"
+    mock_s3_client.upload_file.assert_called_once_with(
+        str(feat_file), "test-bucket", "processed/features/features.parquet"
+    )

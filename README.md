@@ -22,7 +22,7 @@ pytest
 
 - [x] **Phase 1: Foundation and shared data contract** (schemas, validation, 26 tests passing)
 - [x] **Phase 2: Batch ingestion and S3 data lake** (CSV adapter, profiling, ingestion pipeline, local data lake, S3 upload — 53 tests passing)
-- [ ] Phase 3: Processing and shared feature engineering
+- [x] **Phase 3: Processing and shared feature engineering** (cleaning, domain features, Parquet, S3 features, streaming parity — 67 tests passing)
 - [ ] Phase 4: ML training and evaluation
 - [ ] Phase 5: Unified prediction service
 - [ ] Phase 6: Real-time streaming
@@ -49,6 +49,17 @@ Nothing has been deployed to AWS. No AWS account is needed for Phase 1.
 | `storage/local_storage.py` | `LocalDataLakeStorage`: writes validated JSONL, rejected JSONL, and labels CSV to local directory tree mirroring the S3 layout |
 | `scripts/profile_dataset.py` | Profiles AI4I CSV, verifies schema range compatibility, saves report to `docs/dataset_profile.md` |
 | `docs/dataset_profile.md` | Generated profile report: all 10,000 rows fit Phase 1 schema ranges, zero nulls, zero constraint violations |
+
+## Phase 3 contents
+
+| File | Purpose |
+|---|---|
+| `processing/data_cleaning.py` | `assess_data_quality`, `clean_sensor_data`: audits missing values, duplicates, temperature consistency, standardizes types |
+| `processing/feature_engineering.py` | `compute_features`, `transform_features`: shared transformations for batch & streaming; base operating conditions, derived domain features (`temp_difference_k`, `mechanical_power_w`, `overstrain_factor`), one-hot `machine_type` |
+| `storage/local_storage.py` | Added `write_features`: saves engineered features as Apache Parquet (`data/processed/features/features.parquet`) |
+| `storage/s3_storage.py` | Added `upload_features`: syncs Parquet feature store to `s3://<bucket>/processed/features/features.parquet` |
+| `scripts/run_feature_pipeline.py` | End-to-end execution of cleaning + feature engineering + Parquet storage + optional S3 upload |
+| `aws/glue/batch_etl.py` | AWS Glue batch job script replicating the identical ETL pipeline in the cloud |
 
 ## How batch and streaming share one schema
 
