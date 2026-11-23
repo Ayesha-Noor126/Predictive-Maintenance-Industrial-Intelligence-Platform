@@ -21,11 +21,14 @@ dependencies = [
     "joblib>=1.3.0",
     "xgboost>=2.0.0",
     "shap>=0.45.0",
+    "fastapi>=0.110.0",
+    "uvicorn>=0.28.0",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0,<10",
+    "httpx>=0.27.0",
 ]
 
 [tool.setuptools.packages.find]

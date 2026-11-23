@@ -157,3 +157,60 @@ class TestModelPersistenceAndPredict:
         assert 0.0 <= prob <= 1.0
         assert isinstance(risk, RiskLevel)
         assert len(contribs) > 0
+
+
+class TestMLQualityAndGovernance:
+    """Verifies strict ML governance, leak prevention, isolation, and compatibility."""
+
+    def test_no_target_leakage_in_features(self):
+        """Target columns and metadata must NEVER exist in feature columns."""
+        from predictive_maintenance.processing.feature_engineering import FEATURE_COLUMNS
+        forbidden = {
+            "machine_failure", "Machine failure",
+            "TWF", "HDF", "PWF", "OSF", "RNF",
+            "twf", "hdf", "pwf", "osf", "rnf",
+            "UDI", "Product ID", "target",
+        }
+        for col in FEATURE_COLUMNS:
+            assert col not in forbidden, f"Leakage detected: {col} is a target/metadata column"
+
+    def test_preprocessing_and_ordering_consistency(self, synthetic_classification_data):
+        """Feature names and order must match between model artifact and transformer."""
+        from predictive_maintenance.processing.feature_engineering import FEATURE_COLUMNS
+        X, y = synthetic_classification_data
+        splits = split_data(X, y, random_state=42)
+        assert splits.feature_names == FEATURE_COLUMNS
+
+    def test_test_set_isolation(self, synthetic_classification_data):
+        """Train, validation, and test splits must be strictly disjoint."""
+        X, y = synthetic_classification_data
+        splits = split_data(X, y, val_size=0.15, test_size=0.15, random_state=42)
+        train_idx = set(splits.X_train.index)
+        val_idx = set(splits.X_val.index)
+        test_idx = set(splits.X_test.index)
+
+        assert train_idx.isdisjoint(test_idx), "Train and Test sets overlap!"
+        assert val_idx.isdisjoint(test_idx), "Val and Test sets overlap!"
+        assert train_idx.isdisjoint(val_idx), "Train and Val sets overlap!"
+
+    def test_reproducibility_metadata_recorded(self, tmp_path, synthetic_classification_data):
+        """Model artifact must record random seed, hyperparameters, and metrics."""
+        X, y = synthetic_classification_data
+        rf = train_random_forest(X, y, n_estimators=10, random_state=42)
+        meta = ModelMetadata(
+            model_name="RandomForest",
+            model_version="1.0.0",
+            created_at="2026-11-23T00:00:00Z",
+            feature_names=list(X.columns),
+            threshold=0.5,
+            metrics={"f1": 0.9},
+            random_seed=42,
+            hyperparameters={"n_estimators": 10},
+        )
+        artifact = ModelArtifact(model=rf, metadata=meta)
+        saved = save_model(artifact, tmp_path)
+
+        loaded = load_model(saved)
+        assert loaded.metadata.random_seed == 42
+        assert loaded.metadata.hyperparameters["n_estimators"] == 10
+        assert "f1" in loaded.metadata.metrics

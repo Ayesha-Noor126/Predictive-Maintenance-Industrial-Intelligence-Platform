@@ -24,6 +24,8 @@ class ModelMetadata:
     feature_names: list[str]
     threshold: float
     metrics: dict[str, Any]
+    random_seed: int = 42
+    hyperparameters: dict[str, Any] = None
 
 
 @dataclass

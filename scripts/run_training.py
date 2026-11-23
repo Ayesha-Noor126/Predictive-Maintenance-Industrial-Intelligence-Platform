@@ -101,6 +101,11 @@ def main() -> None:
     print("=" * 90 + "\n")
 
     # 9. Register and Export Approved Model Artifact
+    # Extract model parameters for full reproducibility
+    params = best_model.get_params() if hasattr(best_model, "get_params") else {}
+    # Convert any non-serializable param to str
+    serializable_params = {k: v for k, v in params.items() if isinstance(v, (int, float, str, bool, list, type(None)))}
+
     metadata = ModelMetadata(
         model_name=best_model_name,
         model_version="1.0.0",
@@ -108,6 +113,8 @@ def main() -> None:
         feature_names=splits.feature_names,
         threshold=best_threshold,
         metrics=test_metrics.to_dict(),
+        random_seed=42,
+        hyperparameters=serializable_params,
     )
     artifact = ModelArtifact(model=best_model, metadata=metadata)
     saved_path = save_model(artifact, output_dir=output_dir)

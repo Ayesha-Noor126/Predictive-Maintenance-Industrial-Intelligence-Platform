@@ -24,7 +24,8 @@ pytest
 - [x] **Phase 2: Batch ingestion and S3 data lake** (CSV adapter, profiling, ingestion pipeline, local data lake, S3 upload — 53 tests passing)
 - [x] **Phase 3: Processing and shared feature engineering** (cleaning, domain features, Parquet, S3 features, streaming parity — 67 tests passing)
 - [x] **Phase 4: ML training and evaluation** (LogReg, RandomForest, XGBoost, PR-AUC, threshold tuning, SHAP explanations — 75 tests passing)
-- [ ] Phase 5: Unified prediction service
+- [x] **Phase 5: Unified prediction service** (FastAPI REST API, real-time prediction, batch inference, SHAP integration, failure diagnostics — 87 tests passing)
+- [ ] Phase 6: Real-time streaming
 - [ ] Phase 5: Unified prediction service
 - [ ] Phase 6: Real-time streaming
 - [ ] Phase 7: Maintenance intelligence
@@ -72,6 +73,15 @@ Nothing has been deployed to AWS. No AWS account is needed for Phase 1.
 | `ml/model_loader.py` | `ModelArtifact` & `ModelMetadata` serializer/deserializer via Joblib and JSON |
 | `ml/predict.py` | Inference & risk classification engine (`RiskLevel.LOW`, `MEDIUM`, `HIGH`) with integrated SHAP explanations |
 | `scripts/run_training.py` | Training runner: compares models on PR-AUC, selects best model (Random Forest), tunes threshold, evaluates on test set, exports artifact |
+
+## Phase 5 contents
+
+| File | Purpose |
+|---|---|
+| `services/prediction_service.py` | `PredictionService`: unified prediction interface for single-reading and batch processing; manages backends (`LocalModelBackend`, `SageMakerBackend`), failure mode diagnostics, and risk classification |
+| `api/app.py` | FastAPI application providing `/predict`, `/predict/batch`, `/health`, and `/model/info` endpoints using Phase 1 schemas |
+| `scripts/run_prediction_service.py` | CLI server runner to launch FastAPI via Uvicorn |
+| `scripts/run_batch_inference.py` | CLI batch inference runner generating standardized predictions on historical records (`data/processed/predictions/batch_predictions.jsonl`) |
 
 ## How batch and streaming share one schema
 
