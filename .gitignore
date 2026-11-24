@@ -18,3 +18,5 @@ data/processed/*
 !data/sample/
 *.joblib
 *.pkl
+*.tar.gz
+sagemaker_package/

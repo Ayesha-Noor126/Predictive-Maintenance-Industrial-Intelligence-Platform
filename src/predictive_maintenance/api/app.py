@@ -16,6 +16,7 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, status
 
+from predictive_maintenance.recommendations.recommendation_service import RecommendationService
 from predictive_maintenance.schemas.prediction_schema import PredictionResult
 from predictive_maintenance.schemas.sensor_schema import SensorReading
 from predictive_maintenance.services.prediction_service import PredictionService
@@ -25,8 +26,17 @@ logger = logging.getLogger(__name__)
 # Default model path
 DEFAULT_MODEL_PATH = Path(__file__).resolve().parent.parent.parent.parent / "models" / "approved_model.joblib"
 
-# Global service instance
+# Global service instances
 _prediction_service: PredictionService | None = None
+_recommendation_service: RecommendationService | None = None
+
+
+def get_recommendation_service() -> RecommendationService:
+    """Retrieve or initialize the global recommendation service instance."""
+    global _recommendation_service
+    if _recommendation_service is None:
+        _recommendation_service = RecommendationService()
+    return _recommendation_service
 
 
 def get_prediction_service(model_path: Path | str = DEFAULT_MODEL_PATH) -> PredictionService:
@@ -131,4 +141,28 @@ def predict_batch(readings: list[SensorReading]) -> list[PredictionResult]:
         return service.predict_batch(readings, explain=False)
     except Exception as exc:
         logger.error("Batch prediction error: %s", exc)
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc))
+
+
+@app.post(
+    "/recommend",
+    response_model=PredictionResult,
+    status_code=status.HTTP_200_OK,
+    tags=["Recommendations"],
+    summary="Enrich a PredictionResult with rule-based and KB-backed maintenance recommendations",
+)
+def recommend(result: PredictionResult) -> PredictionResult:
+    """Attach maintenance recommendations to a PredictionResult.
+
+    Accepts the output of ``POST /predict`` or ``POST /predict/batch``.
+    Returns the same PredictionResult with the ``recommendation`` field populated:
+      - ``rule_based_actions``: deterministic per-failure-mode action list (always present).
+      - ``llm_explanation``: Bedrock Knowledge Base context (None when PM_RUN_MODE=local).
+      - ``disclaimer``: always present to prevent misuse of AI output.
+    """
+    try:
+        rec_service = get_recommendation_service()
+        return rec_service.enrich(result)
+    except Exception as exc:
+        logger.error("Recommendation error: %s", exc)
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc))
