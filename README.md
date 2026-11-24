@@ -25,7 +25,8 @@ pytest
 - [x] **Phase 3: Processing and shared feature engineering** (cleaning, domain features, Parquet, S3 features, streaming parity — 67 tests passing)
 - [x] **Phase 4: ML training and evaluation** (LogReg, RandomForest, XGBoost, PR-AUC, threshold tuning, SHAP explanations — 75 tests passing)
 - [x] **Phase 5: Unified prediction service** (FastAPI REST API, real-time prediction, batch inference, SHAP integration, failure diagnostics — 87 tests passing)
-- [ ] Phase 6: Real-time streaming
+- [x] **Phase 6: Real-time streaming** (multi-machine simulator, Kinesis producer, Lambda stream consumer, S3 archival consumer, local streaming test — 96 tests passing)
+- [ ] Phase 7: Maintenance intelligence
 - [ ] Phase 5: Unified prediction service
 - [ ] Phase 6: Real-time streaming
 - [ ] Phase 7: Maintenance intelligence
@@ -82,6 +83,18 @@ Nothing has been deployed to AWS. No AWS account is needed for Phase 1.
 | `api/app.py` | FastAPI application providing `/predict`, `/predict/batch`, `/health`, and `/model/info` endpoints using Phase 1 schemas |
 | `scripts/run_prediction_service.py` | CLI server runner to launch FastAPI via Uvicorn |
 | `scripts/run_batch_inference.py` | CLI batch inference runner generating standardized predictions on historical records (`data/processed/predictions/batch_predictions.jsonl`) |
+
+## Phase 6 contents
+
+| File | Purpose |
+|---|---|
+| `simulator/machine_scenarios.py` | Physics-grounded sensor state generator for `NORMAL`, `ABNORMAL`, and `HIGH_RISK` scenarios conforming to `SensorReading` |
+| `simulator/sensor_simulator.py` | `VirtualMachine` (accumulates wear) and `MultiMachineSimulator` (fleet telemetry streaming) |
+| `simulator/kinesis_producer.py` | `KinesisProducer` (Boto3 Kinesis publisher) and `LocalMockKinesisStream` (in-memory stream for local offline testing) |
+| `aws/lambda/stream_consumer.py` | AWS Lambda stream consumer decoding base64, validating schema, transforming features, and scoring with model + SHAP |
+| `aws/lambda/archive_consumer.py` | AWS Lambda archival consumer persisting raw streaming events independently to S3 data lake |
+| `scripts/run_simulator.py` | CLI tool to stream telemetry from virtual machines to console or Amazon Kinesis |
+| `scripts/run_local_stream.py` | End-to-end local streaming pipeline simulation (Simulator -> Mock Kinesis -> Lambda -> Prediction + SHAP) |
 
 ## How batch and streaming share one schema
 

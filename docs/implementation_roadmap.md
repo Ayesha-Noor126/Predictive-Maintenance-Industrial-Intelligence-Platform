@@ -38,7 +38,7 @@ Rule: finish and test each phase locally before touching the next. Do the AWS se
 | 3 | Cleaning, shared feature engineering, Parquet, Glue ETL (**done** — 67 tests) | Glue at the end | Low |
 | 4 | Train locally with scikit-learn (LogReg, RandomForest, XGBoost), PR-AUC, threshold tuning, SHAP (**done** — 75 tests) | No | None |
 | 5 | Prediction service & FastAPI API (real-time + batch inference, SHAP, failure modes) (**done** — 87 tests) | Later | None locally |
-| 6 | Simulator, local stream mode first, then Kinesis, Lambda, Firehose archive | Yes | Low, if cleaned up |
+| 6 | Multi-machine simulator, Kinesis producer, Lambda consumers, S3 archival (**done** — 96 tests) | Yes | Low, if cleaned up |
 | 7 | Rule engine, then Knowledge Base and Bedrock | Yes | **OpenSearch Serverless is costly** |
 | 8 | DynamoDB, SNS, Grafana, CloudWatch | Yes | **Managed Grafana has per-user fees** |
 | 9 | CDK, least-privilege IAM, end-to-end test, teardown guide | Yes | **SageMaker endpoint bills per hour** |
