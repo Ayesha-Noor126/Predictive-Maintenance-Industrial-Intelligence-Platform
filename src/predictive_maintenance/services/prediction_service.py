@@ -19,8 +19,6 @@ from typing import Any, Mapping
 import numpy as np
 import pandas as pd
 
-from predictive_maintenance.ml.explain import ShapExplainerWrapper
-from predictive_maintenance.ml.model_loader import ModelArtifact, load_model
 from predictive_maintenance.processing.feature_engineering import compute_features, transform_features
 from predictive_maintenance.schemas.prediction_schema import (
     FailureMode,
@@ -70,6 +68,9 @@ class LocalModelBackend(PredictionBackend):
     """Local model backend loading Joblib model artifact."""
 
     def __init__(self, model_path: str | Path) -> None:
+        from predictive_maintenance.ml.explain import ShapExplainerWrapper
+        from predictive_maintenance.ml.model_loader import ModelArtifact, load_model
+
         self.artifact: ModelArtifact = load_model(model_path)
         self.explainer = ShapExplainerWrapper(
             model=self.artifact.model,
@@ -99,6 +100,69 @@ class LocalModelBackend(PredictionBackend):
 
     def explain_instance(self, features: dict[str, float] | pd.Series, top_k: int = 5) -> list[FeatureContribution]:
         return self.explainer.explain_instance(features, top_k=top_k)
+
+
+class LambdaUrlBackend(PredictionBackend):
+    """Remote inference backend invoking AWS Lambda Function URL."""
+
+    def __init__(
+        self,
+        function_url: str,
+        model_name: str = "RandomForest",
+        model_version: str = "1.0.0",
+        threshold: float = 0.7326985918334818,
+    ) -> None:
+        self.function_url = function_url.rstrip("/")
+        self._model_name = model_name
+        self._model_version = model_version
+        self._threshold = threshold
+        self._feature_names = [
+            "air_temperature_k",
+            "process_temperature_k",
+            "rotational_speed_rpm",
+            "torque_nm",
+            "tool_wear_min",
+            "temp_difference_k",
+            "mechanical_power_w",
+            "overstrain_factor",
+            "machine_type_H",
+            "machine_type_L",
+            "machine_type_M",
+        ]
+
+    @property
+    def model_name(self) -> str:
+        return self._model_name
+
+    @property
+    def model_version(self) -> str:
+        return self._model_version
+
+    @property
+    def threshold(self) -> float:
+        return self._threshold
+
+    @property
+    def feature_names(self) -> list[str]:
+        return self._feature_names
+
+    def predict_proba(self, X: pd.DataFrame) -> np.ndarray:
+        import httpx
+
+        X_ordered = X[self.feature_names]
+        payload = {"instances": X_ordered.values.tolist()}
+        response = httpx.post(
+            self.function_url,
+            json=payload,
+            timeout=30.0,
+            headers={"Content-Type": "application/json"},
+        )
+        response.raise_for_status()
+        data = response.json()
+        return np.array(data.get("predictions", []), dtype=np.float64)
+
+    def explain_instance(self, features: dict[str, float] | pd.Series, top_k: int = 5) -> list[FeatureContribution]:
+        return []
 
 
 def identify_possible_failure_modes(
@@ -162,6 +226,11 @@ class PredictionService:
     @classmethod
     def from_local_model(cls, model_path: str | Path, **kwargs) -> PredictionService:
         backend = LocalModelBackend(model_path)
+        return cls(backend=backend, **kwargs)
+
+    @classmethod
+    def from_lambda_url(cls, function_url: str, **kwargs) -> PredictionService:
+        backend = LambdaUrlBackend(function_url=function_url)
         return cls(backend=backend, **kwargs)
 
     def determine_risk_level(self, probability: float) -> RiskLevel:

@@ -30,7 +30,7 @@ def handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]:
     if not records:
         return {"statusCode": 200, "archived_count": 0}
 
-    bucket_name = os.environ.get("S3_BUCKET_NAME", "pm-data-lake-dev-2026")
+    bucket_name = os.environ.get("S3_BUCKET_NAME", "pm-data-lake-dev-20260")
     s3 = boto3.client("s3")
 
     now = datetime.now(timezone.utc)
