@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aerodyne | Industrial Predictive Maintenance Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* ═══════════════════════════════════════════════════════════
+       WARM INDUSTRIAL LIGHT THEME PALETTE
+       ═══════════════════════════════════════════════════════════ */
+    :root {
+      --bg-page: #F6F7F9;           /* Soft warm background */
+      --bg-surface: #FFFFFF;        /* Crisp white card surface */
+      --bg-subtle: #F1F3F6;         /* Subtle secondary container */
+      --bg-warm: #FAF8F5;           /* Warm ivory / beige container */
+      --bg-warm-hover: #F2EFE9;     /* Warm hover */
+
+      --border: #E2E6EC;            /* Subtle card border */
+      --border-strong: #CBD3DE;     /* Prominent border */
+      --border-focus: #2563EB;      /* Engineering blue focus */
+
+      --text-main: #0F172A;         /* Slate 900 - crisp, high readability */
+      --text-secondary: #475569;    /* Slate 600 - secondary labels */
+      --text-muted: #64748B;        /* Slate 500 - hints & units */
+      --text-light: #94A3B8;        /* Slate 400 - subtle text */
+
+      /* Functional Industrial Accents */
+      --eng-blue: #1D4ED8;          /* Engineering brand blue */
+      --eng-blue-bg: #EFF6FF;       /* Soft blue tint */
+      --eng-blue-border: #BFDBFE;
+
+      --safety-green: #15803D;      /* Operational green */
+      --safety-green-bg: #F0FDF4;   /* Green tint */
+      --safety-green-border: #BBF7D0;
+
+      --safety-yellow: #B45309;     /* Industrial warning amber */
+      --safety-yellow-bg: #FEF3C7;  /* Yellow tint */
+      --safety-yellow-border: #FDE68A;
+
+      --hazard-orange: #C2410C;     /* High thermal / mechanical stress */
+      --hazard-orange-bg: #FFEDD5;  /* Orange tint */
+      --hazard-orange-border: #FED7AA;
+
+      --danger-red: #B91C1C;        /* Critical tool failure / halt */
+      --danger-red-bg: #FEF2F2;     /* Red tint */
+      --danger-red-border: #FECACA;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 2px 6px -1px rgba(15, 23, 42, 0.08), 0 1px 4px -1px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -2px rgba(15, 23, 42, 0.04);
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'IBM Plex Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ───────────────────────── NAVIGATION BAR ───────────────────────── */
+    .app-header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .brand-logo-badge {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--eng-blue), #3B82F6);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1.1rem;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(29, 78, 216, 0.25);
+    }
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 0.775rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--bg-subtle);
+      padding: 0.25rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+    .nav-tab-btn {
+      background: transparent;
+      border: none;
+      padding: 0.45rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
+    }
+    .nav-tab-btn:hover {
+      color: var(--text-main);
+    }
+    .nav-tab-btn.active {
+      background: var(--bg-surface);
+      color: var(--eng-blue);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-status-wrap {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .cloud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      font-family: var(--font-mono);
+      font-size: 0.775rem;
+      font-weight: 600;
+      border: 1px solid;
+    }
+    .cloud-pill.live {
+      background: var(--safety-green-bg);
+      color: var(--safety-green);
+      border-color: var(--safety-green-border);
+    }
+    .cloud-pill.offline {
+      background: var(--safety-yellow-bg);
+      color: var(--safety-yellow);
+      border-color: var(--safety-yellow-border);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .status-dot.pulse {
+      animation: pulse-dot 2s infinite ease-in-out;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .clock-display {
+      font-family: var(--font-mono);
+      font-size: 0.825rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* ───────────────────────── MAIN CONTAINER ───────────────────────── */
+    main {
+      padding: 1.75rem 2rem 3rem;
+      max-width: 1680px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+      flex: 1;
+    }
+
+    /* ───────────────────────── TAB SECTIONS ───────────────────────── */
+    .tab-view-content {
+      display: none;
+      flex-direction: column;
+      gap: 1.75rem;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+    .tab-view-content.active {
+      display: flex;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ───────────────────────── CARDS & SURFACES ───────────────────────── */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FFFFFF;
+    }
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .card-subtitle {
+      font-size: 0.775rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+    .card-body {
+      padding: 1.5rem;
+    }
+
+    /* ───────────────────────── KPI ROW ───────────────────────── */
+    .kpi-deck {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+    }
+    @media (max-width: 1024px) {
+      .kpi-deck { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .kpi-deck { grid-template-columns: 1fr; }
+    }
+
+    .kpi-widget {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      transition: all 0.2s ease;
+    }
+    .kpi-widget:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+    .kpi-widget::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .kpi-widget.blue::before { background: var(--eng-blue); }
+    .kpi-widget.green::before { background: var(--safety-green); }
+    .kpi-widget.amber::before { background: var(--safety-yellow); }
+    .kpi-widget.red::before { background: var(--danger-red); }
+
+    .kpi-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.775rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .kpi-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+    .kpi-footnote {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    /* ───────────────────────── FLEET MACHINE GRID (TAB 1) ───────────────────────── */
+    .fleet-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+      background: var(--bg-warm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .fleet-filter-pills {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .filter-chip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-chip:hover {
+      border-color: var(--border-strong);
+    }
+    .filter-chip.active {
+      background: var(--eng-blue);
+      color: #FFFFFF;
+      border-color: var(--eng-blue);
+    }
+
+    .machine-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }
+    .machine-unit-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      position: relative;
+    }
+    .machine-unit-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--eng-blue);
+      transform: translateY(-2px);
+    }
+    .machine-unit-card.active-selected {
+      border: 2px solid var(--eng-blue);
+      background: #FAFCFF;
+    }
+    .muc-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    .muc-id {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .muc-variant {
+      font-size: 0.775rem;
+      color: var(--text-muted);
+      margin-top: 0.1rem;
+    }
+    .muc-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      background: var(--bg-subtle);
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+    }
+    .muc-metric-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .muc-m-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .muc-m-val {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .muc-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+    .inspect-btn {
+      color: var(--eng-blue);
+      font-weight: 600;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    /* STATUS BADGES */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: 9999px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      border: 1px solid;
+    }
+    .status-badge.healthy, .status-badge.LOW {
+      background: var(--safety-green-bg);
+      color: var(--safety-green);
+      border-color: var(--safety-green-border);
+    }
+    .status-badge.warning, .status-badge.MEDIUM {
+      background: var(--safety-yellow-bg);
+      color: var(--safety-yellow);
+      border-color: var(--safety-yellow-border);
+    }
+    .status-badge.critical, .status-badge.HIGH {
+      background: var(--danger-red-bg);
+      color: var(--danger-red);
+      border-color: var(--danger-red-border);
+    }
+
+    /* ───────────────────────── MACHINE DEEP-DIVE (TAB 2) ───────────────────────── */
+    .deep-dive-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 1.5rem;
+    }
+    @media (max-width: 1200px) {
+      .deep-dive-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Physical Condition Gauges */
+    .gauges-quad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 900px) {
+      .gauges-quad { grid-template-columns: repeat(2, 1fr); }
+    }
+    .gauge-cell {
+      background: var(--bg-warm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .gauge-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .gauge-num {
+      font-family: var(--font-mono);
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+    .gauge-limit {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .progress-bar-bg {
+      height: 6px;
+      background: var(--border);
+      border-radius: 9999px;
+      overflow: hidden;
+      margin-top: 0.4rem;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 0.4s ease, background-color 0.4s ease;
+    }
+
+    .chart-box {
+      height: 220px;
+      width: 100%;
+      position: relative;
+    }
+
+    /* Diagnosis Panel */
+    .diagnosis-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .risk-score-display {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .risk-score-big {
+      font-family: var(--font-mono);
+      font-size: 2.75rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .risk-score-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .failure-modes-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .mode-tag {
+      font-family: var(--font-mono);
+      font-size: 0.775rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      font-weight: 500;
+    }
+    .mode-tag.active {
+      background: var(--danger-red-bg);
+      color: var(--danger-red);
+      border-color: var(--danger-red-border);
+      font-weight: 700;
+    }
+
+    /* SHAP Feature Contribution Bars */
+    .shap-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .shap-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+    }
+    .shap-feat-name {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      width: 130px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .shap-bar-track {
+      flex: 1;
+      height: 6px;
+      background: var(--bg-subtle);
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+    .shap-bar-val {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 0.3s ease;
+    }
+    .shap-score-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      width: 44px;
+      text-align: right;
+    }
+
+    /* Recommendations / SOP */
+    .sop-block {
+      background: var(--bg-warm);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--eng-blue);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .sop-block.critical {
+      border-left-color: var(--danger-red);
+      background: #FFF9F9;
+    }
+    .sop-header-title {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .sop-step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .sop-step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      font-size: 0.825rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+    .sop-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--eng-blue);
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+    .sop-block.critical .sop-num {
+      color: var(--danger-red);
+      border-color: var(--danger-red-border);
+    }
+
+    /* ───────────────────────── SIMULATOR & PIPELINE (TAB 3) ───────────────────────── */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    /* 7-Stage Visual Pipeline Stepper */
+    .stepper-pipeline {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.75rem;
+    }
+    @media (max-width: 1200px) {
+      .stepper-pipeline { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .stepper-pipeline { grid-template-columns: 1fr; }
+    }
+
+    .pipeline-step-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      position: relative;
+      box-shadow: var(--shadow-sm);
+    }
+    .pipeline-step-card.active-stage {
+      border-color: var(--eng-blue);
+      background: #FAFCFF;
+    }
+    .pipe-step-num {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .pipe-step-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .pipe-step-meta {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .control-panels-split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 1024px) {
+      .control-panels-split { grid-template-columns: 1fr; }
+    }
+
+    /* Form Controls */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .form-label {
+      font-size: 0.775rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .form-select, .form-input {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      padding: 0.55rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .form-select:focus, .form-input:focus {
+      border-color: var(--eng-blue);
+    }
+
+    .btn-action {
+      background: var(--eng-blue);
+      color: #FFFFFF;
+      border: none;
+      padding: 0.65rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: background 0.15s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-action:hover {
+      background: #1E40AF;
+    }
+    .btn-action.stop {
+      background: var(--danger-red);
+    }
+    .btn-action.stop:hover {
+      background: #991B1B;
+    }
+
+    .test-scenario-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+    @media (max-width: 640px) {
+      .test-scenario-btns { grid-template-columns: 1fr; }
+    }
+    .btn-scenario {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      transition: all 0.15s ease;
+    }
+    .btn-scenario:hover {
+      border-color: var(--eng-blue);
+      background: var(--bg-subtle);
+    }
+    .btn-scenario.normal:hover { border-color: var(--safety-green); }
+    .btn-scenario.abnormal:hover { border-color: var(--safety-yellow); }
+    .btn-scenario.critical:hover { border-color: var(--danger-red); }
+
+    .btn-scenario-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .btn-scenario-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ───────────────────────── PREDICTION LOG TABLE (TAB 4) ───────────────────────── */
+    .history-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .table-container {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+    th {
+      background: var(--bg-warm);
+      padding: 0.85rem 1.25rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 0.95rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.825rem;
+      vertical-align: middle;
+    }
+    tr:hover td {
+      background: #FAFCFF;
+    }
+
+    /* Provenance badges */
+    .prov-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.725rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      border: 1px solid;
+    }
+    .prov-badge.aws {
+      background: var(--eng-blue-bg);
+      color: var(--eng-blue);
+      border-color: var(--eng-blue-border);
+    }
+    .prov-badge.local {
+      background: #F5F3FF;
+      color: #6D28D9;
+      border-color: #DDD6FE;
+    }
+    .prov-badge.manual {
+      background: var(--safety-yellow-bg);
+      color: var(--safety-yellow);
+      border-color: var(--safety-yellow-border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP INDUSTRIAL HEADER -->
+  <header class="app-header">
+    <div class="brand-wrap">
+      <div class="brand-logo-badge">A</div>
+      <div>
+        <div class="brand-title">AERODYNE INDUSTRIAL INTELLIGENCE</div>
+        <div class="brand-sub">SCADA Predictive Maintenance & AWS Serverless Pipeline</div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="header-nav">
+      <button class="nav-tab-btn active" onclick="switchTab('fleet')">
+        <span>📊</span> Fleet Overview
+      </button>
+      <button class="nav-tab-btn" onclick="switchTab('telemetry')">
+        <span>⚙️</span> Machine Telemetry
+      </button>
+      <button class="nav-tab-btn" onclick="switchTab('simulator')">
+        <span>🔄</span> Simulator & Pipeline
+      </button>
+      <button class="nav-tab-btn" onclick="switchTab('history')">
+        <span>📋</span> Prediction History
+      </button>
+    </nav>
+
+    <!-- Cloud Status & Live UTC Clock -->
+    <div class="header-status-wrap">
+      <div class="cloud-pill live" id="cloud-status-pill">
+        <span class="status-dot pulse"></span>
+        <span id="cloud-status-text">AWS Cloud Connected (us-east-1)</span>
+      </div>
+      <div class="clock-display" id="clock-display">--:--:-- UTC</div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- TOP KPI DECK (Always visible across all tabs) -->
+    <section class="kpi-deck">
+      <div class="kpi-widget blue">
+        <div class="kpi-top-row">
+          <span>Active Fleet</span>
+          <span class="kpi-tag" id="kpi-fleet-tag">FLEET-03</span>
+        </div>
+        <div class="kpi-value" id="kpi-fleet-size">3 Units</div>
+        <div class="kpi-footnote" id="kpi-fleet-footnote">Scalable virtual milling machines</div>
+      </div>
+
+      <div class="kpi-widget green">
+        <div class="kpi-top-row">
+          <span>Model Benchmark</span>
+          <span class="kpi-tag">TEST SPLIT</span>
+        </div>
+        <div class="kpi-value" id="kpi-model-prauc">0.943</div>
+        <div class="kpi-footnote" id="kpi-model-footnote">PR-AUC | Threshold: 0.7327</div>
+      </div>
+
+      <div class="kpi-widget amber">
+        <div class="kpi-top-row">
+          <span>Fleet Health State</span>
+          <span class="kpi-tag" id="kpi-fleet-health-tag">NOMINAL</span>
+        </div>
+        <div class="kpi-value" id="kpi-fleet-health-val" style="color:var(--safety-green);">100%</div>
+        <div class="kpi-footnote" id="kpi-alert-count-text">0 active Sev-1 critical alerts</div>
+      </div>
+
+      <div class="kpi-widget red">
+        <div class="kpi-top-row">
+          <span>DynamoDB Hot Store</span>
+          <span class="kpi-tag">pm-predictions</span>
+        </div>
+        <div class="kpi-value" id="kpi-dynamo-records">3,342</div>
+        <div class="kpi-footnote">Persisted predictions (TTL: 90 days)</div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         TAB 1: FLEET OVERVIEW & MONITORING
+         ═══════════════════════════════════════════════════════════ -->
+    <section id="tab-fleet" class="tab-view-content active">
+      <div class="fleet-summary-bar">
+        <div>
+          <div style="font-weight:700;font-size:0.95rem;">Fleet Health Overview</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);">Real-time monitoring across all virtual milling machines in the fleet:</div>
+        </div>
+        <div class="fleet-filter-pills">
+          <button class="filter-chip active" onclick="filterFleetCards('ALL')">All Units</button>
+          <button class="filter-chip" onclick="filterFleetCards('HEALTHY')">Healthy (Low Risk)</button>
+          <button class="filter-chip" onclick="filterFleetCards('WARNING')">Warning (Elevated)</button>
+          <button class="filter-chip" onclick="filterFleetCards('CRITICAL')">Critical (Sev-1)</button>
+        </div>
+      </div>
+
+      <!-- Dynamically Rendered Machine Cards Grid -->
+      <div class="machine-cards-grid" id="fleet-cards-grid">
+        <!-- Rendered by JavaScript -->
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         TAB 2: MACHINE TELEMETRY & FAILURE DIAGNOSIS
+         ═══════════════════════════════════════════════════════════ -->
+    <section id="tab-telemetry" class="tab-view-content">
+      <!-- Machine Selection Dropdown & Controls Bar -->
+      <div class="card" style="padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <span style="font-weight:700;font-size:0.9rem;">Inspecting Machine:</span>
+          <select id="deep-dive-machine-select" class="form-select" style="font-weight:600;min-width:200px;" onchange="onMachineSelectChange()">
+            <!-- Options populated dynamically -->
+          </select>
+        </div>
+        <div style="font-size:0.8rem;color:var(--text-muted);font-family:var(--font-mono);">
+          Last Ingestion: <span id="dd-last-seen" style="font-weight:600;color:var(--text-main);">--:--:-- UTC</span>
+        </div>
+      </div>
+
+      <!-- Main Deep-Dive Split Layout -->
+      <div class="deep-dive-grid">
+
+        <!-- Left Column: Gauges & Time-Series Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span style="font-size:1.1rem;">⚡</span>
+              <div>
+                <div class="card-title">Physical Condition Gauges</div>
+                <div class="card-subtitle">Real-time operating conditions vs calibrated tolerances</div>
+              </div>
+            </div>
+            <span class="status-badge healthy" id="dd-risk-badge">LOW RISK</span>
+          </div>
+          <div class="card-body">
+            <!-- 4 Physical Gauges -->
+            <div class="gauges-quad">
+              <div class="gauge-cell">
+                <span class="gauge-label">Rotational Speed</span>
+                <span class="gauge-num" id="dd-rpm">1,520</span>
+                <span class="gauge-limit">RPM (Band: 1300 - 1800)</span>
+                <div class="progress-bar-bg"><div class="progress-bar-fill" id="dd-bar-rpm" style="width:55%;background:var(--eng-blue);"></div></div>
+              </div>
+
+              <div class="gauge-cell">
+                <span class="gauge-label">Operating Torque</span>
+                <span class="gauge-num" id="dd-torque">40.0</span>
+                <span class="gauge-limit">Nm (Max Limit: 65.0 Nm)</span>
+                <div class="progress-bar-bg"><div class="progress-bar-fill" id="dd-bar-torque" style="width:45%;background:var(--safety-green);"></div></div>
+              </div>
+
+              <div class="gauge-cell">
+                <span class="gauge-label">Thermal ΔT</span>
+                <span class="gauge-num" id="dd-temp">10.0</span>
+                <span class="gauge-limit">ΔK (HDF Risk if &lt; 8.6 K)</span>
+                <div class="progress-bar-bg"><div class="progress-bar-fill" id="dd-bar-temp" style="width:65%;background:var(--eng-blue);"></div></div>
+              </div>
+
+              <div class="gauge-cell">
+                <span class="gauge-label">Cumulative Tool Wear</span>
+                <span class="gauge-num" id="dd-wear">15.0</span>
+                <span class="gauge-limit">min (Critical: 200.0 min)</span>
+                <div class="progress-bar-bg"><div class="progress-bar-fill" id="dd-bar-wear" style="width:8%;background:var(--safety-green);"></div></div>
+              </div>
+            </div>
+
+            <!-- Time-Series Failure Risk Chart -->
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
+                <span style="font-weight:700;font-size:0.85rem;color:var(--text-secondary);">Failure Probability History & Calibrated Decision Threshold</span>
+                <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--danger-red);font-weight:600;">Threshold: 73.27%</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="riskChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Diagnosis, SHAP & Prescriptive SOP -->
+        <div style="display:flex;flex-direction:column;gap:1.5rem;">
+
+          <!-- Failure Diagnosis Card -->
+          <div class="diagnosis-card">
+            <div style="font-weight:700;font-size:0.9rem;display:flex;align-items:center;justify-content:space-between;">
+              <span>Machine Failure Risk Assessment</span>
+              <span id="dd-provenance-tag" class="prov-badge aws">☁️ AWS DYNAMODB</span>
+            </div>
+
+            <div class="risk-score-display">
+              <span class="risk-score-big" id="dd-score-val" style="color:var(--safety-green);">0.1%</span>
+              <div class="risk-score-meta">
+                <span style="font-weight:700;font-size:0.875rem;" id="dd-status-text">Operating Normally</span>
+                <span style="font-size:0.775rem;color:var(--text-muted);" id="dd-status-sub">Parameters within calibrated envelope</span>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:0.75rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:0.4rem;">
+                AI4I Physical Failure Modes Diagnosis
+              </div>
+              <div class="failure-modes-list" id="dd-modes-container">
+                <span class="mode-tag" id="mode-tag-twf">Tool Wear (TWF)</span>
+                <span class="mode-tag" id="mode-tag-hdf">Heat Dissipation (HDF)</span>
+                <span class="mode-tag" id="mode-tag-pwf">Power Failure (PWF)</span>
+                <span class="mode-tag" id="mode-tag-osf">Overstrain (OSF)</span>
+                <span class="mode-tag" id="mode-tag-rnf">Random (RNF)</span>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:0.75rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:0.4rem;">
+                Top SHAP Feature Contributions
+              </div>
+              <div class="shap-container" id="dd-shap-container">
+                <div style="font-size:0.8rem;color:var(--text-muted);">Awaiting feature attribution...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Prescriptive SOP Actions -->
+          <div class="card" style="padding:1.5rem;">
+            <div class="sop-block" id="dd-sop-card">
+              <div class="sop-header-title">
+                <span id="dd-sop-icon">📋</span>
+                <span id="dd-sop-title">Routine Preventive Maintenance</span>
+              </div>
+              <div class="sop-step-list" id="dd-sop-steps">
+                <div class="sop-step-item">
+                  <span class="sop-num">1</span>
+                  <span>Machine operating within nominal tolerances. Continue standard inspection schedule.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         TAB 3: SIMULATOR & PIPELINE CONTROLS
+         ═══════════════════════════════════════════════════════════ -->
+    <section id="tab-simulator" class="tab-view-content">
+      <!-- 7-Stage End-to-End Pipeline Visualization -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span style="font-size:1.1rem;">🛰️</span>
+            <div>
+              <div class="card-title">End-to-End Industrial Streaming Architecture</div>
+              <div class="card-subtitle">Real-time status of all verified ingestion, compute, ML, storage, and alarm stages</div>
+            </div>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:0.8rem;font-weight:600;color:var(--eng-blue);" id="pipeline-destination-label">
+            DESTINATION: DIRECT LOCAL (/predict)
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="stepper-pipeline">
+            <div class="pipeline-step-card active-stage" id="p-step-1">
+              <span class="pipe-step-num">Stage 1 · Fleet</span>
+              <span class="pipe-step-name">Virtual Simulator</span>
+              <span class="pipe-step-meta" id="pipe-sim-meta">3 Units · Normal</span>
+              <span class="status-badge healthy" style="margin-top:auto;" id="pipe-sim-badge">STANDBY</span>
+            </div>
+
+            <div class="pipeline-step-card" id="p-step-2">
+              <span class="pipe-step-num">Stage 2 · Ingestion</span>
+              <span class="pipe-step-name">Amazon Kinesis</span>
+              <span class="pipe-step-meta">pm-sensor-stream</span>
+              <span class="status-badge healthy" style="margin-top:auto;">ACTIVE (1 Shard)</span>
+            </div>
+
+            <div class="pipeline-step-card" id="p-step-3">
+              <span class="pipe-step-num">Stage 3 · Consumer</span>
+              <span class="pipe-step-name">AWS Lambda</span>
+              <span class="pipe-step-meta">pm-stream-consumer</span>
+              <span class="status-badge healthy" style="margin-top:auto;">ACTIVE (Py 3.12)</span>
+            </div>
+
+            <div class="pipeline-step-card active-stage" id="p-step-4">
+              <span class="pipe-step-num">Stage 4 · Classifier</span>
+              <span class="pipe-step-name">Random Forest</span>
+              <span class="pipe-step-meta">Threshold: 0.7327</span>
+              <span class="status-badge healthy" style="margin-top:auto;">LOADED (v1.0.0)</span>
+            </div>
+
+            <div class="pipeline-step-card active-stage" id="p-step-5">
+              <span class="pipe-step-num">Stage 5 · Prescriptive</span>
+              <span class="pipe-step-name">SOP Rule Engine</span>
+              <span class="pipe-step-meta">5 Physical Modes</span>
+              <span class="status-badge healthy" style="margin-top:auto;">ACTIVE</span>
+            </div>
+
+            <div class="pipeline-step-card" id="p-step-6">
+              <span class="pipe-step-num">Stage 6 · Hot Store</span>
+              <span class="pipe-step-name">Amazon DynamoDB</span>
+              <span class="pipe-step-meta" id="pipe-dynamo-meta">pm-predictions</span>
+              <span class="status-badge healthy" style="margin-top:auto;">ACTIVE (TTL 90d)</span>
+            </div>
+
+            <div class="pipeline-step-card" id="p-step-7">
+              <span class="pipe-step-num">Stage 7 · Alerts</span>
+              <span class="pipe-step-name">Amazon SNS</span>
+              <span class="pipe-step-meta">pm-alerts</span>
+              <span class="status-badge healthy" style="margin-top:auto;">ACTIVE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Split: Continuous Streamer vs Manual Injector -->
+      <div class="control-panels-split">
+
+        <!-- Continuous Background Streamer -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span style="font-size:1.1rem;">🔄</span>
+              <div>
+                <div class="card-title">Continuous Fleet Telemetry Generator</div>
+                <div class="card-subtitle">Autonomous background streaming thread</div>
+              </div>
+            </div>
+            <span class="status-badge warning" id="stream-live-pill">STOPPED</span>
+          </div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:1.25rem;">
+            <p style="font-size:0.85rem;color:var(--text-secondary);">
+              Starts a thread-safe simulator that ticks all machines in the fleet. You can choose whether events score locally via FastAPI or publish directly to Amazon Kinesis.
+            </p>
+
+            <div style="display:grid;grid-template-columns:repeat(2, 1fr);gap:1rem;">
+              <div class="form-group">
+                <span class="form-label">Telemetry Destination</span>
+                <select id="sim-target-select" class="form-select" onchange="onSimConfigChange()">
+                  <option value="local">⚡ Direct Local (/predict) — Free, Instant</option>
+                  <option value="kinesis">☁️ AWS Kinesis Stream (pm-sensor-stream)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <span class="form-label">Operating Scenario</span>
+                <select id="sim-scen-select" class="form-select" onchange="onSimConfigChange()">
+                  <option value="normal">Normal (Nominal Baseline)</option>
+                  <option value="abnormal">Abnormal (Thermal Stress)</option>
+                  <option value="high_risk">High Risk (Acute Tool Breakdown)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(2, 1fr);gap:1rem;">
+              <div class="form-group">
+                <span class="form-label">Fleet Size (Scalable)</span>
+                <select id="sim-fleet-size-select" class="form-select" onchange="onSimConfigChange()">
+                  <option value="3">3 Machines (001 - 003)</option>
+                  <option value="5">5 Machines (001 - 005)</option>
+                  <option value="8">8 Machines (001 - 008)</option>
+                  <option value="12">12 Machines (001 - 012)</option>
+                  <option value="16">16 Machines (001 - 016)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <span class="form-label">Streaming Tick Rate</span>
+                <select id="sim-rate-select" class="form-select" onchange="onSimConfigChange()">
+                  <option value="0.5">0.5s / event (High Throughput)</option>
+                  <option value="1.0">1.0s / event (Fast)</option>
+                  <option value="2.0" selected>2.0s / event (Normal)</option>
+                  <option value="5.0">5.0s / event (Slow)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:0.5rem;border-top:1px solid var(--border);">
+              <button class="btn-action" id="btn-toggle-stream" onclick="toggleStreamRunner()">
+                <span>▶</span> Start Streaming Fleet
+              </button>
+              <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-muted);" id="sim-counter-text">
+                Events Emitted: 0
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Manual Event Sandbox -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span style="font-size:1.1rem;">🧪</span>
+              <div>
+                <div class="card-title">Manual Scenario Event Injection</div>
+                <div class="card-subtitle">Inject calibrated single-tick test events</div>
+              </div>
+            </div>
+            <span class="kpi-tag">TEST SANDBOX</span>
+          </div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:1.25rem;">
+            <p style="font-size:0.85rem;color:var(--text-secondary);">
+              Trigger a single physics-grounded reading for the active machine (<b id="manual-active-mid">MACHINE_001</b>) to test alert thresholds and SOP generation:
+            </p>
+
+            <div class="test-scenario-btns">
+              <button class="btn-scenario normal" onclick="injectScenario('normal')">
+                <span class="btn-scenario-title" style="color:var(--safety-green);">🟢 Normal</span>
+                <span class="btn-scenario-desc">1520 RPM · Wear 15m (Risk &lt; 1%)</span>
+              </button>
+
+              <button class="btn-scenario abnormal" onclick="injectScenario('abnormal')">
+                <span class="btn-scenario-title" style="color:var(--safety-yellow);">🟡 Thermal</span>
+                <span class="btn-scenario-desc">ΔT 8.2K · 1340 RPM (HDF ~46%)</span>
+              </button>
+
+              <button class="btn-scenario critical" onclick="injectScenario('high_risk')">
+                <span class="btn-scenario-title" style="color:var(--danger-red);">🔴 Critical</span>
+                <span class="btn-scenario-desc">Wear 208m · 68 Nm (Risk &gt; 95%)</span>
+              </button>
+            </div>
+
+            <div style="background:var(--bg-warm);padding:0.85rem;border-radius:var(--radius-sm);font-size:0.8rem;color:var(--text-secondary);border:1px solid var(--border);">
+              <span>Target: <b id="manual-dest-text" style="color:var(--eng-blue);">Local REST API (/predict)</b></span>
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.25rem;">
+                Select destination in Continuous Streamer to change manual test target.
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         TAB 4: PREDICTION HISTORY & DYNAMODB HOT STORE
+         ═══════════════════════════════════════════════════════════ -->
+    <section id="tab-history" class="tab-view-content">
+      <div class="history-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span style="font-size:1.1rem;">📋</span>
+            <div>
+              <div class="card-title">Unified Prediction History Log</div>
+              <div class="card-subtitle">Time-series records queried directly from Amazon DynamoDB and local stream memory</div>
+            </div>
+          </div>
+          <div class="fleet-filter-pills">
+            <button class="filter-chip active" onclick="filterHistory('ALL')">All Sources</button>
+            <button class="filter-chip" onclick="filterHistory('AWS')">☁️ Amazon DynamoDB</button>
+            <button class="filter-chip" onclick="filterHistory('LOCAL')">⚡ Local Stream</button>
+            <button class="filter-chip" onclick="filterHistory('MANUAL')">🧪 Manual Tests</button>
+          </div>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Event Timestamp</th>
+                <th>Machine Unit</th>
+                <th>Data Provenance / Path</th>
+                <th>Failure Probability</th>
+                <th>Risk Classification</th>
+                <th>AI4I Failure Modes</th>
+                <th>Prescribed Engineering Action</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+              <tr>
+                <td colspan="7" style="text-align:center;color:var(--text-muted);padding:2.5rem;">
+                  Connecting to prediction store...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ═══════════════════════════════════════════════════════════
+       GLOBAL APP STATE
+       ═══════════════════════════════════════════════════════════ */
+    const state = {
+      activeTab: 'fleet',
+      activeMachineId: 'MACHINE_001',
+      fleet: [],
+      fleetFilter: 'ALL',
+      historyFilter: 'ALL',
+      rawHistory: [],
+      simRunning: false,
+      simTarget: 'local',
+      chartData: Array(25).fill(null),
+    };
+
+    /* CLOCK */
+    setInterval(() => {
+      document.getElementById('clock-display').textContent = new Date().toISOString().slice(11, 19) + ' UTC';
+    }, 1000);
+
+    /* ═══════════════════════════════════════════════════════════
+       TAB NAVIGATION
+       ═══════════════════════════════════════════════════════════ */
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('onclick').includes(tabId));
+      });
+      document.querySelectorAll('.tab-view-content').forEach(view => {
+        view.classList.toggle('active', view.id === `tab-${tabId}`);
+      });
+
+      if (tabId === 'telemetry') {
+        setTimeout(() => riskChart.resize(), 100);
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       CHART SETUP (Light Industrial Palette)
+       ═══════════════════════════════════════════════════════════ */
+    const chartCanvas = document.getElementById('riskChart').getContext('2d');
+    const riskChart = new Chart(chartCanvas, {
+      type: 'line',
+      data: {
+        labels: state.chartData.map(() => ''),
+        datasets: [
+          {
+            label: 'Failure Risk Probability',
+            data: state.chartData,
+            borderColor: '#1D4ED8',
+            borderWidth: 2.5,
+            backgroundColor: 'rgba(29, 78, 216, 0.08)',
+            fill: true,
+            tension: 0.35,
+            pointRadius: 3.5,
+            pointBackgroundColor: '#1D4ED8',
+          },
+          {
+            label: 'Decision Threshold (73.27%)',
+            data: Array(25).fill(0.7327),
+            borderColor: 'rgba(185, 28, 28, 0.65)',
+            borderWidth: 1.75,
+            borderDash: [6, 4],
+            pointRadius: 0,
+            fill: false,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 250 },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#0F172A',
+            titleFont: { family: 'Inter', size: 12 },
+            bodyFont: { family: 'IBM Plex Mono', size: 12 },
+            callbacks: {
+              label: ctx => ctx.datasetIndex === 0
+                ? `Failure Probability: ${(ctx.raw * 100).toFixed(2)}%`
+                : 'Calibrated Threshold: 73.27%'
+            }
+          }
+        },
+        scales: {
+          x: { display: false },
+          y: {
+            min: 0, max: 1,
+            grid: { color: 'rgba(15, 23, 42, 0.06)' },
+            ticks: {
+              color: '#64748B',
+              font: { family: "'IBM Plex Mono'", size: 11 },
+              callback: v => `${Math.round(v * 100)}%`,
+              maxTicksLimit: 5,
+            }
+          }
+        }
+      }
+    });
+
+    function pushChartData(val) {
+      state.chartData.push(val);
+      state.chartData.shift();
+      riskChart.data.datasets[0].data = [...state.chartData];
+
+      const col = val >= 0.7327 ? '#B91C1C' : val >= 0.3 ? '#B45309' : '#1D4ED8';
+      riskChart.data.datasets[0].borderColor = col;
+      riskChart.data.datasets[0].pointBackgroundColor = col;
+      riskChart.data.datasets[0].backgroundColor = col === '#B91C1C' ? 'rgba(185, 28, 28, 0.08)' : col === '#B45309' ? 'rgba(180, 83, 9, 0.08)' : 'rgba(29, 78, 216, 0.08)';
+      riskChart.update('none');
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       DATA SYNC: FLEET, MACHINES & METRICS
+       ═══════════════════════════════════════════════════════════ */
+    async function syncFleetData() {
+      try {
+        const res = await fetch('/simulator/status');
+        if (!res.ok) return;
+        const data = await res.json();
+        const machines = data.machines || [];
+        state.fleet = machines;
+
+        // Top KPIs
+        setTxt('kpi-fleet-size', `${machines.length} Units`);
+        setTxt('kpi-fleet-tag', `FLEET-${String(machines.length).padStart(2, '0')}`);
+        setTxt('pipe-sim-meta', `${machines.length} Units · ${data.scenario}`);
+
+        // Fleet health
+        const critCount = machines.filter(m => m.risk_level === 'HIGH' || m.status === 'CRITICAL').length;
+        const warnCount = machines.filter(m => m.risk_level === 'MEDIUM' || m.status === 'WARNING').length;
+        if (critCount > 0) {
+          setTxt('kpi-fleet-health-tag', 'ALERTING');
+          setTxt('kpi-fleet-health-val', `${Math.round(((machines.length - critCount) / machines.length)*100)}%`);
+          document.getElementById('kpi-fleet-health-val').style.color = 'var(--danger-red)';
+          setTxt('kpi-alert-count-text', `${critCount} critical failure alert(s)`);
+        } else if (warnCount > 0) {
+          setTxt('kpi-fleet-health-tag', 'ELEVATED');
+          setTxt('kpi-fleet-health-val', '92%');
+          document.getElementById('kpi-fleet-health-val').style.color = 'var(--safety-yellow)';
+          setTxt('kpi-alert-count-text', `${warnCount} machine(s) in thermal warning`);
+        } else {
+          setTxt('kpi-fleet-health-tag', 'NOMINAL');
+          setTxt('kpi-fleet-health-val', '100%');
+          document.getElementById('kpi-fleet-health-val').style.color = 'var(--safety-green)';
+          setTxt('kpi-alert-count-text', 'All parameters within calibrated envelope');
+        }
+
+        // Simulator State
+        state.simRunning = data.is_running === true;
+        setTxt('sim-counter-text', `Events Emitted: ${data.events_emitted || 0}`);
+        const streamPill = document.getElementById('stream-live-pill');
+        const streamBtn = document.getElementById('btn-toggle-stream');
+        if (streamPill && streamBtn) {
+          streamPill.textContent = state.simRunning ? 'STREAMING' : 'STOPPED';
+          streamPill.className = `status-badge ${state.simRunning ? 'healthy' : 'warning'}`;
+          streamBtn.innerHTML = state.simRunning ? '<span>⏹</span> Stop Streaming Fleet' : '<span>▶</span> Start Streaming Fleet';
+          streamBtn.className = state.simRunning ? 'btn-action stop' : 'btn-action';
+        }
+
+        // Render Cards & Dropdown
+        renderFleetCards();
+        updateMachineDropdown();
+
+        // Update deep dive if current machine is present
+        const currMachine = machines.find(m => m.machine_id === state.activeMachineId) || machines[0];
+        if (currMachine && state.activeTab === 'telemetry') {
+          updateDeepDiveFromMachine(currMachine);
+        }
+
+      } catch (err) {
+        console.error('Fleet sync error:', err);
+      }
+    }
+
+    /* RENDER FLEET OVERVIEW CARDS (TAB 1) */
+    function renderFleetCards() {
+      const container = document.getElementById('fleet-cards-grid');
+      if (!container) return;
+
+      const filtered = state.fleet.filter(m => {
+        if (state.fleetFilter === 'ALL') return true;
+        return (m.status || 'HEALTHY').toUpperCase() === state.fleetFilter;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-muted);">No machines matching this filter.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(m => {
+        const isSelected = m.machine_id === state.activeMachineId;
+        const statusClass = (m.status || 'HEALTHY').toLowerCase();
+        const prob = typeof m.failure_prob === 'number' ? m.failure_prob : 0.0012;
+        const probPct = (prob * 100).toFixed(1);
+        const rpm = Math.round(m.rotational_speed_rpm || 1520).toLocaleString();
+        const torque = (m.torque_nm || 40.0).toFixed(1);
+        const wear = (m.tool_wear_min || 0.0).toFixed(1);
+
+        return `
+          <div class="machine-unit-card ${isSelected ? 'active-selected' : ''}" onclick="selectMachineAndInspect('${m.machine_id}')">
+            <div class="muc-top">
+              <div>
+                <div class="muc-id">${m.machine_id}</div>
+                <div class="muc-variant">Type ${m.machine_type} Grade Milling Unit</div>
+              </div>
+              <span class="status-badge ${statusClass}">${m.risk_level || 'LOW'}</span>
+            </div>
+
+            <div class="muc-metrics-grid">
+              <div class="muc-metric-item">
+                <span class="muc-m-label">Speed</span>
+                <span class="muc-m-val">${rpm} RPM</span>
+              </div>
+              <div class="muc-metric-item">
+                <span class="muc-m-label">Torque</span>
+                <span class="muc-m-val">${torque} Nm</span>
+              </div>
+              <div class="muc-metric-item">
+                <span class="muc-m-label">Tool Wear</span>
+                <span class="muc-m-val">${wear} min</span>
+              </div>
+              <div class="muc-metric-item">
+                <span class="muc-m-label">Failure Prob</span>
+                <span class="muc-m-val" style="color:${prob>=0.73?'var(--danger-red)':prob>=0.3?'var(--safety-yellow)':'var(--safety-green)'};">${probPct}%</span>
+              </div>
+            </div>
+
+            <div class="muc-bottom">
+              <span style="color:var(--text-muted);font-family:var(--font-mono);font-size:0.75rem;">
+                Step: ${m.step_count || 0}
+              </span>
+              <span class="inspect-btn">
+                Inspect Machine Details &rarr;
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterFleetCards(filterType) {
+      state.fleetFilter = filterType;
+      document.querySelectorAll('.fleet-filter-pills .filter-chip').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('onclick').includes(filterType));
+      });
+      renderFleetCards();
+    }
+
+    function selectMachineAndInspect(machineId) {
+      state.activeMachineId = machineId;
+      document.getElementById('manual-active-mid').textContent = machineId;
+      renderFleetCards();
+      switchTab('telemetry');
+      loadMachineDeepDive(machineId);
+    }
+
+    function updateMachineDropdown() {
+      const select = document.getElementById('deep-dive-machine-select');
+      if (!select) return;
+
+      const currentVal = select.value;
+      select.innerHTML = state.fleet.map(m => `
+        <option value="${m.machine_id}" ${m.machine_id === state.activeMachineId ? 'selected' : ''}>
+          ${m.machine_id} (Type ${m.machine_type} - ${m.risk_level || 'LOW'})
+        </option>
+      `).join('');
+    }
+
+    function onMachineSelectChange() {
+      const select = document.getElementById('deep-dive-machine-select');
+      if (select) {
+        state.activeMachineId = select.value;
+        document.getElementById('manual-active-mid').textContent = state.activeMachineId;
+        renderFleetCards();
+        loadMachineDeepDive(state.activeMachineId);
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       DEEP DIVE TELEMETRY & PREDICTIONS (TAB 2)
+       ═══════════════════════════════════════════════════════════ */
+    function updateDeepDiveFromMachine(m) {
+      if (!m) return;
+      setTxt('dd-rpm', Math.round(m.rotational_speed_rpm || 1520).toLocaleString());
+      setTxt('dd-torque', (m.torque_nm || 40.0).toFixed(1));
+      setTxt('dd-temp', (m.temp_diff_k || 10.0).toFixed(1));
+      setTxt('dd-wear', (m.tool_wear_min || 0.0).toFixed(1));
+
+      setBar('dd-bar-rpm', (m.rotational_speed_rpm || 1520) / 2400, m.rotational_speed_rpm >= 1800 ? 'var(--danger-red)' : 'var(--eng-blue)');
+      setBar('dd-bar-torque', (m.torque_nm || 40.0) / 75, m.torque_nm >= 60 ? 'var(--danger-red)' : 'var(--safety-green)');
+      setBar('dd-bar-temp', (m.temp_diff_k || 10.0) / 20, (m.temp_diff_k || 10.0) < 8.6 ? 'var(--danger-red)' : 'var(--eng-blue)');
+      setBar('dd-bar-wear', (m.tool_wear_min || 0.0) / 220, (m.tool_wear_min || 0.0) >= 200 ? 'var(--danger-red)' : 'var(--safety-green)');
+
+      if (m.last_seen) {
+        setTxt('dd-last-seen', m.last_seen.slice(11, 19) + ' UTC');
+      }
+
+      const prob = typeof m.failure_prob === 'number' ? m.failure_prob : 0.0012;
+      const risk = m.risk_level || 'LOW';
+      setTxt('dd-score-val', `${(prob * 100).toFixed(1)}%`);
+      document.getElementById('dd-score-val').style.color = risk === 'HIGH' ? 'var(--danger-red)' : risk === 'MEDIUM' ? 'var(--safety-yellow)' : 'var(--safety-green)';
+
+      const badge = document.getElementById('dd-risk-badge');
+      badge.textContent = `${risk} RISK`;
+      badge.className = `status-badge ${risk}`;
+
+      setTxt('dd-status-text', risk === 'HIGH' ? 'Critical Failure Alert' : risk === 'MEDIUM' ? 'Degraded Operating Stress' : 'Operating Normally');
+      setTxt('dd-status-sub', risk === 'HIGH' ? 'Exceeds calibrated threshold — SOP halt recommended' : risk === 'MEDIUM' ? 'Elevated thermal or mechanical stress' : 'Parameters within calibrated envelope');
+
+      pushChartData(prob);
+    }
+
+    async function loadMachineDeepDive(machineId) {
+      const machine = state.fleet.find(m => m.machine_id === machineId);
+      if (machine) updateDeepDiveFromMachine(machine);
+
+      // Query latest DynamoDB or memory prediction for this machine
+      try {
+        const res = await fetch(`/history?machine_id=${encodeURIComponent(machineId)}&limit=1`);
+        if (res.ok) {
+          const items = await res.json();
+          if (items.length > 0) {
+            applyPredictionToDeepDive(items[0]);
+          }
+        }
+      } catch (err) {
+        console.error('Deep dive query error:', err);
+      }
+    }
+
+    function applyPredictionToDeepDive(pred) {
+      if (!pred) return;
+      const prob = typeof pred.failure_probability === 'number' ? pred.failure_probability : 0.0012;
+      const risk = pred.risk_level || 'LOW';
+      const modes = Array.isArray(pred.possible_failure_modes) ? pred.possible_failure_modes : [];
+      const shaps = Array.isArray(pred.top_contributing_features) ? pred.top_contributing_features : [];
+      const rec = pred.recommendation;
+
+      setTxt('dd-score-val', `${(prob * 100).toFixed(1)}%`);
+      document.getElementById('dd-score-val').style.color = risk === 'HIGH' ? 'var(--danger-red)' : risk === 'MEDIUM' ? 'var(--safety-yellow)' : 'var(--safety-green)';
+
+      const badge = document.getElementById('dd-risk-badge');
+      badge.textContent = `${risk} RISK`;
+      badge.className = `status-badge ${risk}`;
+
+      const provTag = document.getElementById('dd-provenance-tag');
+      const src = (pred.source_path || 'AWS_DYNAMODB').toUpperCase();
+      if (src.includes('DYNAMO') || src.includes('AWS')) {
+        provTag.className = 'prov-badge aws'; provTag.textContent = '☁️ AWS DYNAMODB';
+      } else if (src.includes('MANUAL')) {
+        provTag.className = 'prov-badge manual'; provTag.textContent = '🧪 MANUAL TEST';
+      } else {
+        provTag.className = 'prov-badge local'; provTag.textContent = '⚡ LOCAL STREAM';
+      }
+
+      // Modes
+      ['twf', 'hdf', 'pwf', 'osf', 'rnf'].forEach(m => {
+        const el = document.getElementById(`mode-tag-${m}`);
+        if (el) {
+          el.classList.toggle('active', modes.includes(m.toUpperCase()));
+        }
+      });
+
+      // SHAP Bars
+      const shapBox = document.getElementById('dd-shap-container');
+      if (shapBox) {
+        if (shaps.length === 0) {
+          shapBox.innerHTML = '<div style="font-size:0.8rem;color:var(--text-muted);">Nominal operation — zero anomalous feature deviation.</div>';
+        } else {
+          const maxVal = Math.max(...shaps.map(s => Math.abs(s.contribution || 0)), 0.001);
+          shapBox.innerHTML = shaps.slice(0, 4).map(s => {
+            const val = s.contribution || 0;
+            const pct = Math.min(100, (Math.abs(val) / maxVal) * 100);
+            const col = val >= 0 ? 'var(--danger-red)' : 'var(--eng-blue)';
+            return `
+              <div class="shap-row">
+                <span class="shap-feat-name" title="${s.feature}">${s.feature}</span>
+                <div class="shap-bar-track"><div class="shap-bar-val" style="width:${pct}%;background:${col};"></div></div>
+                <span class="shap-score-num">${val >= 0 ? '+' : ''}${val.toFixed(3)}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // Prescriptive SOP
+      const sopCard = document.getElementById('dd-sop-card');
+      const sopIcon = document.getElementById('dd-sop-icon');
+      const sopTitle = document.getElementById('dd-sop-title');
+      const sopSteps = document.getElementById('dd-sop-steps');
+      const actions = rec?.rule_based_actions || [];
+
+      if (risk === 'HIGH') {
+        sopCard.className = 'sop-block critical';
+        sopIcon.textContent = '🚨';
+        sopTitle.textContent = 'Critical Action Required — Production Halt SOP';
+      } else if (risk === 'MEDIUM') {
+        sopCard.className = 'sop-block';
+        sopIcon.textContent = '⚠️';
+        sopTitle.textContent = 'Elevated Degradation Advisory';
+      } else {
+        sopCard.className = 'sop-block';
+        sopIcon.textContent = '📋';
+        sopTitle.textContent = 'Routine Preventive Maintenance';
+      }
+
+      if (actions.length === 0) {
+        sopSteps.innerHTML = `
+          <div class="sop-step-item">
+            <span class="sop-num">1</span>
+            <span>All operating metrics nominal. Maintain standard shift preventive maintenance.</span>
+          </div>
+        `;
+      } else {
+        sopSteps.innerHTML = actions.slice(0, 4).map((act, i) => `
+          <div class="sop-step-item">
+            <span class="sop-num">${i+1}</span>
+            <span>${act}</span>
+          </div>
+        `).join('');
+      }
+
+      pushChartData(prob);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SIMULATOR & PIPELINE CONTROLS (TAB 3)
+       ═══════════════════════════════════════════════════════════ */
+    async function toggleStreamRunner() {
+      const endpoint = state.simRunning ? '/simulator/stop' : '/simulator/start';
+      try {
+        const res = await fetch(endpoint, { method: 'POST' });
+        if (res.ok) {
+          syncFleetData();
+        }
+      } catch (err) {
+        console.error('Simulator toggle error:', err);
+      }
+    }
+
+    async function onSimConfigChange() {
+      const fleetSize = parseInt(document.getElementById('sim-fleet-size-select').value, 10);
+      const scenario = document.getElementById('sim-scen-select').value;
+      const interval = parseFloat(document.getElementById('sim-rate-select').value);
+      const target = document.getElementById('sim-target-select').value;
+      state.simTarget = target;
+
+      setTxt('pipeline-destination-label', target === 'kinesis' ? 'DESTINATION: AMAZON KINESIS STREAM' : 'DESTINATION: DIRECT LOCAL (/predict)');
+      setTxt('manual-dest-text', target === 'kinesis' ? 'Amazon Kinesis (pm-sensor-stream)' : 'Local REST API (/predict)');
+
+      const isKinesis = target === 'kinesis';
+      document.getElementById('p-step-2').classList.toggle('active-stage', isKinesis);
+      document.getElementById('p-step-3').classList.toggle('active-stage', isKinesis);
+
+      try {
+        await fetch('/simulator/configure', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fleet_size: fleetSize,
+            scenario: scenario,
+            interval_seconds: interval,
+            target: target,
+          })
+        });
+        syncFleetData();
+      } catch (err) {
+        console.error('Config change error:', err);
+      }
+    }
+
+    async function injectScenario(scenario) {
+      try {
+        const res = await fetch('/simulator/inject', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            machine_id: state.activeMachineId,
+            scenario: scenario,
+            target: state.simTarget,
+          })
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          applyPredictionToDeepDive(data);
+          syncFleetData();
+          syncHistory();
+        }
+      } catch (err) {
+        console.error('Injection error:', err);
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       PREDICTION HISTORY LOG (TAB 4)
+       ═══════════════════════════════════════════════════════════ */
+    async function syncHistory() {
+      try {
+        const res = await fetch('/history?limit=30');
+        if (!res.ok) return;
+        const items = await res.json();
+        state.rawHistory = items;
+        renderHistoryTable();
+      } catch (err) {
+        console.error('History sync error:', err);
+      }
+    }
+
+    function filterHistory(filterType) {
+      state.historyFilter = filterType;
+      document.querySelectorAll('.history-card .filter-chip').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('onclick').includes(filterType));
+      });
+      renderHistoryTable();
+    }
+
+    function renderHistoryTable() {
+      const tbody = document.getElementById('history-tbody');
+      if (!tbody) return;
+
+      const filtered = state.rawHistory.filter(it => {
+        if (state.historyFilter === 'ALL') return true;
+        const src = (it.source_path || 'AWS_DYNAMODB').toUpperCase();
+        if (state.historyFilter === 'AWS') return src.includes('DYNAMO') || src.includes('AWS');
+        if (state.historyFilter === 'LOCAL') return src.includes('SIMULATOR') || src.includes('LOCAL');
+        if (state.historyFilter === 'MANUAL') return src.includes('MANUAL');
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:2rem;">No prediction records matching this filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(it => {
+        const prob = typeof it.failure_probability === 'number' ? it.failure_probability : 0.0012;
+        const risk = it.risk_level || 'LOW';
+        const modes = Array.isArray(it.possible_failure_modes) && it.possible_failure_modes.length > 0
+          ? it.possible_failure_modes.join(', ')
+          : '—';
+        const ts = (it.timestamp || '').slice(11, 19) || '--:--:--';
+        const src = (it.source_path || 'AWS_DYNAMODB').toUpperCase();
+
+        let provClass = 'aws';
+        let provLabel = '☁️ AWS DYNAMODB';
+        if (src.includes('MANUAL')) {
+          provClass = 'manual'; provLabel = '🧪 MANUAL TEST';
+        } else if (src.includes('LOCAL') || src.includes('SIMULATOR')) {
+          provClass = 'local'; provLabel = '⚡ LOCAL STREAM';
+        }
+
+        const rec = it.recommendation;
+        const action = Array.isArray(rec?.rule_based_actions) && rec.rule_based_actions.length > 0
+          ? rec.rule_based_actions[0].slice(0, 52) + '…'
+          : 'Routine condition monitoring';
+
+        return `
+          <tr>
+            <td style="color:var(--text-muted);">${ts} UTC</td>
+            <td style="font-weight:700;color:var(--eng-blue);">${it.machine_id}</td>
+            <td><span class="prov-badge ${provClass}">${provLabel}</span></td>
+            <td style="font-weight:700;color:${prob>=0.73?'var(--danger-red)':prob>=0.3?'var(--safety-yellow)':'var(--safety-green)'};">${(prob*100).toFixed(2)}%</td>
+            <td><span class="status-badge ${risk}" style="font-size:0.7rem;padding:0.1rem 0.5rem;">${risk}</span></td>
+            <td style="color:${modes!=='—'?'var(--danger-red)':'var(--text-muted)'};font-weight:${modes!=='—'?'700':'400'};">${modes}</td>
+            <td style="font-family:var(--font-sans);font-size:0.8rem;color:var(--text-secondary);">${action}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       HELPERS & PERIODIC POLLER
+       ═══════════════════════════════════════════════════════════ */
+    function setTxt(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+    function setBar(id, ratio, color) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.style.width = `${Math.min(100, Math.max(0, ratio * 100)).toFixed(1)}%`;
+      el.style.background = color;
+    }
+
+    // Periodic Background Poller (every 3 seconds)
+    setInterval(() => {
+      syncFleetData();
+      syncHistory();
+    }, 3000);
+
+    /* INITIALIZATION BOOTSTRAP */
+    (async function init() {
+      await syncFleetData();
+      await syncHistory();
+    })();
+  </script>
+</body>
+</html>
