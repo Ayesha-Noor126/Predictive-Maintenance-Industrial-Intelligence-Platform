@@ -78,122 +78,123 @@
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border);
       padding: 0 2rem;
-      height: 64px;
+      height: 60px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: var(--shadow-sm);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
     .brand-wrap {
       display: flex;
       align-items: center;
-      gap: 1rem;
+      gap: 0.85rem;
     }
     .brand-logo-badge {
-      width: 36px;
-      height: 36px;
-      background: linear-gradient(135deg, var(--eng-blue), #3B82F6);
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--eng-blue), #2563EB);
       color: #FFFFFF;
       font-family: var(--font-mono);
       font-weight: 700;
-      font-size: 1.1rem;
+      font-size: 1rem;
       border-radius: var(--radius-sm);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 4px rgba(29, 78, 216, 0.25);
+      box-shadow: 0 2px 4px rgba(29, 78, 216, 0.2);
+      letter-spacing: -0.02em;
     }
     .brand-title {
-      font-size: 1rem;
+      font-size: 0.925rem;
       font-weight: 700;
       color: var(--text-main);
-      letter-spacing: -0.01em;
-    }
-    .brand-sub {
-      font-size: 0.775rem;
-      color: var(--text-muted);
-      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-family: var(--font-sans);
     }
 
     .header-nav {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.35rem;
       background: var(--bg-subtle);
-      padding: 0.25rem;
+      padding: 0.25rem 0.35rem;
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
     }
     .nav-tab-btn {
       background: transparent;
       border: none;
-      padding: 0.45rem 1rem;
+      padding: 0.4rem 0.95rem;
       border-radius: var(--radius-sm);
-      font-size: 0.85rem;
+      font-size: 0.825rem;
       font-weight: 600;
       color: var(--text-secondary);
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.45rem;
       transition: all 0.15s ease;
     }
     .nav-tab-btn:hover {
       color: var(--text-main);
+      background: rgba(0, 0, 0, 0.02);
     }
     .nav-tab-btn.active {
       background: var(--bg-surface);
       color: var(--eng-blue);
-      box-shadow: var(--shadow-sm);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
     }
 
-    .header-status-wrap {
+    .header-time-wrap {
       display: flex;
       align-items: center;
-      gap: 1rem;
+      gap: 0.75rem;
     }
-    .cloud-pill {
+    .pst-clock-card {
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
       padding: 0.35rem 0.85rem;
-      border-radius: 9999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
       font-family: var(--font-mono);
-      font-size: 0.775rem;
+      font-size: 0.8rem;
       font-weight: 600;
-      border: 1px solid;
+      color: var(--text-main);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02);
+      letter-spacing: 0.02em;
     }
-    .cloud-pill.live {
-      background: var(--safety-green-bg);
-      color: var(--safety-green);
-      border-color: var(--safety-green-border);
-    }
-    .cloud-pill.offline {
-      background: var(--safety-yellow-bg);
-      color: var(--safety-yellow);
-      border-color: var(--safety-yellow-border);
-    }
-    .status-dot {
-      width: 8px;
-      height: 8px;
+    .pst-indicator-dot {
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: currentColor;
-    }
-    .status-dot.pulse {
-      animation: pulse-dot 2s infinite ease-in-out;
+      background: var(--safety-green);
+      display: inline-block;
+      box-shadow: 0 0 6px rgba(16, 185, 129, 0.45);
+      animation: pulse-dot 2.5s infinite ease-in-out;
     }
     @keyframes pulse-dot {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.4; transform: scale(0.85); }
     }
-    .clock-display {
-      font-family: var(--font-mono);
-      font-size: 0.825rem;
-      color: var(--text-muted);
-      font-weight: 500;
+    @media (max-width: 900px) {
+      .app-header {
+        height: auto;
+        padding: 0.75rem 1rem;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+      .header-nav {
+        order: 3;
+        width: 100%;
+        justify-content: flex-start;
+        overflow-x: auto;
+      }
     }
 
     /* ───────────────────────── MAIN CONTAINER ───────────────────────── */
@@ -264,13 +265,10 @@
     /* ───────────────────────── KPI ROW ───────────────────────── */
     .kpi-deck {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 1.25rem;
     }
-    @media (max-width: 1024px) {
-      .kpi-deck { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 640px) {
+    @media (max-width: 900px) {
       .kpi-deck { grid-template-columns: 1fr; }
     }
 
@@ -439,7 +437,7 @@
     .muc-bottom {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       padding-top: 0.5rem;
       border-top: 1px solid var(--border);
       font-size: 0.8rem;
@@ -705,55 +703,6 @@
       gap: 1.5rem;
     }
 
-    /* 7-Stage Visual Pipeline Stepper */
-    .stepper-pipeline {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 0.75rem;
-    }
-    @media (max-width: 1200px) {
-      .stepper-pipeline { grid-template-columns: repeat(4, 1fr); }
-    }
-    @media (max-width: 768px) {
-      .stepper-pipeline { grid-template-columns: 1fr; }
-    }
-
-    .pipeline-step-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-      position: relative;
-      box-shadow: var(--shadow-sm);
-    }
-    .pipeline-step-card.active-stage {
-      border-color: var(--eng-blue);
-      background: #FAFCFF;
-    }
-    .pipe-step-num {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-    }
-    .pipe-step-name {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-    .pipe-step-meta {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
     .control-panels-split {
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
@@ -930,10 +879,7 @@
   <header class="app-header">
     <div class="brand-wrap">
       <div class="brand-logo-badge">A</div>
-      <div>
-        <div class="brand-title">AERODYNE INDUSTRIAL INTELLIGENCE</div>
-        <div class="brand-sub">SCADA Predictive Maintenance & AWS Serverless Pipeline</div>
-      </div>
+      <div class="brand-title">AERODYNE INDUSTRIAL INTELLIGENCE</div>
     </div>
 
     <!-- Navigation Tabs -->
@@ -952,13 +898,12 @@
       </button>
     </nav>
 
-    <!-- Cloud Status & Live UTC Clock -->
-    <div class="header-status-wrap">
-      <div class="cloud-pill live" id="cloud-status-pill">
-        <span class="status-dot pulse"></span>
-        <span id="cloud-status-text">AWS Cloud Connected (us-east-1)</span>
+    <!-- PST Time Display (America/Los_Angeles) -->
+    <div class="header-time-wrap">
+      <div class="pst-clock-card" id="pst-clock-container" title="Pacific Standard / Daylight Time">
+        <span class="pst-indicator-dot"></span>
+        <span class="pst-time-text" id="clock-display">--:--:-- PST</span>
       </div>
-      <div class="clock-display" id="clock-display">--:--:-- UTC</div>
     </div>
   </header>
 
@@ -973,15 +918,6 @@
         </div>
         <div class="kpi-value" id="kpi-fleet-size">3 Units</div>
         <div class="kpi-footnote" id="kpi-fleet-footnote">Scalable virtual milling machines</div>
-      </div>
-
-      <div class="kpi-widget green">
-        <div class="kpi-top-row">
-          <span>Model Benchmark</span>
-          <span class="kpi-tag">TEST SPLIT</span>
-        </div>
-        <div class="kpi-value" id="kpi-model-prauc">0.943</div>
-        <div class="kpi-footnote" id="kpi-model-footnote">PR-AUC | Threshold: 0.7327</div>
       </div>
 
       <div class="kpi-widget amber">
@@ -1169,74 +1105,6 @@
          TAB 3: SIMULATOR & PIPELINE CONTROLS
          ═══════════════════════════════════════════════════════════ -->
     <section id="tab-simulator" class="tab-view-content">
-      <!-- 7-Stage End-to-End Pipeline Visualization -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title-group">
-            <span style="font-size:1.1rem;">🛰️</span>
-            <div>
-              <div class="card-title">End-to-End Industrial Streaming Architecture</div>
-              <div class="card-subtitle">Real-time status of all verified ingestion, compute, ML, storage, and alarm stages</div>
-            </div>
-          </div>
-          <div style="font-family:var(--font-mono);font-size:0.8rem;font-weight:600;color:var(--eng-blue);" id="pipeline-destination-label">
-            DESTINATION: DIRECT LOCAL (/predict)
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="stepper-pipeline">
-            <div class="pipeline-step-card active-stage" id="p-step-1">
-              <span class="pipe-step-num">Stage 1 · Fleet</span>
-              <span class="pipe-step-name">Virtual Simulator</span>
-              <span class="pipe-step-meta" id="pipe-sim-meta">3 Units · Normal</span>
-              <span class="status-badge healthy" style="margin-top:auto;" id="pipe-sim-badge">STANDBY</span>
-            </div>
-
-            <div class="pipeline-step-card" id="p-step-2">
-              <span class="pipe-step-num">Stage 2 · Ingestion</span>
-              <span class="pipe-step-name">Amazon Kinesis</span>
-              <span class="pipe-step-meta">pm-sensor-stream</span>
-              <span class="status-badge healthy" style="margin-top:auto;">ACTIVE (1 Shard)</span>
-            </div>
-
-            <div class="pipeline-step-card" id="p-step-3">
-              <span class="pipe-step-num">Stage 3 · Consumer</span>
-              <span class="pipe-step-name">AWS Lambda</span>
-              <span class="pipe-step-meta">pm-stream-consumer</span>
-              <span class="status-badge healthy" style="margin-top:auto;">ACTIVE (Py 3.12)</span>
-            </div>
-
-            <div class="pipeline-step-card active-stage" id="p-step-4">
-              <span class="pipe-step-num">Stage 4 · Classifier</span>
-              <span class="pipe-step-name">Random Forest</span>
-              <span class="pipe-step-meta">Threshold: 0.7327</span>
-              <span class="status-badge healthy" style="margin-top:auto;">LOADED (v1.0.0)</span>
-            </div>
-
-            <div class="pipeline-step-card active-stage" id="p-step-5">
-              <span class="pipe-step-num">Stage 5 · Prescriptive</span>
-              <span class="pipe-step-name">SOP Rule Engine</span>
-              <span class="pipe-step-meta">5 Physical Modes</span>
-              <span class="status-badge healthy" style="margin-top:auto;">ACTIVE</span>
-            </div>
-
-            <div class="pipeline-step-card" id="p-step-6">
-              <span class="pipe-step-num">Stage 6 · Hot Store</span>
-              <span class="pipe-step-name">Amazon DynamoDB</span>
-              <span class="pipe-step-meta" id="pipe-dynamo-meta">pm-predictions</span>
-              <span class="status-badge healthy" style="margin-top:auto;">ACTIVE (TTL 90d)</span>
-            </div>
-
-            <div class="pipeline-step-card" id="p-step-7">
-              <span class="pipe-step-num">Stage 7 · Alerts</span>
-              <span class="pipe-step-name">Amazon SNS</span>
-              <span class="pipe-step-meta">pm-alerts</span>
-              <span class="status-badge healthy" style="margin-top:auto;">ACTIVE</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <!-- Controls Split: Continuous Streamer vs Manual Injector -->
       <div class="control-panels-split">
 
@@ -1419,10 +1287,37 @@
       chartData: Array(25).fill(null),
     };
 
-    /* CLOCK */
-    setInterval(() => {
-      document.getElementById('clock-display').textContent = new Date().toISOString().slice(11, 19) + ' UTC';
-    }, 1000);
+    /* PACIFIC TIME (PST/PDT) CLOCK - America/Los_Angeles */
+    function updatePSTClock() {
+      try {
+        const now = new Date();
+        const timeFormatter = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/Los_Angeles',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true
+        });
+        const tzFormatter = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/Los_Angeles',
+          timeZoneName: 'short'
+        });
+        const tzParts = tzFormatter.formatToParts(now);
+        const tzName = tzParts.find(p => p.type === 'timeZoneName')?.value || 'PT';
+        
+        const clockEl = document.getElementById('clock-display');
+        if (clockEl) {
+          clockEl.textContent = `${timeFormatter.format(now)} ${tzName}`;
+        }
+      } catch (err) {
+        const clockEl = document.getElementById('clock-display');
+        if (clockEl) {
+          clockEl.textContent = new Date().toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles' }) + ' PT';
+        }
+      }
+    }
+    setInterval(updatePSTClock, 1000);
+    updatePSTClock();
 
     /* ═══════════════════════════════════════════════════════════
        TAB NAVIGATION
@@ -1531,7 +1426,6 @@
         // Top KPIs
         setTxt('kpi-fleet-size', `${machines.length} Units`);
         setTxt('kpi-fleet-tag', `FLEET-${String(machines.length).padStart(2, '0')}`);
-        setTxt('pipe-sim-meta', `${machines.length} Units · ${data.scenario}`);
 
         // Fleet health
         const critCount = machines.filter(m => m.risk_level === 'HIGH' || m.status === 'CRITICAL').length;
@@ -1634,9 +1528,6 @@
             </div>
 
             <div class="muc-bottom">
-              <span style="color:var(--text-muted);font-family:var(--font-mono);font-size:0.75rem;">
-                Step: ${m.step_count || 0}
-              </span>
               <span class="inspect-btn">
                 Inspect Machine Details &rarr;
               </span>
@@ -1853,12 +1744,7 @@
       const target = document.getElementById('sim-target-select').value;
       state.simTarget = target;
 
-      setTxt('pipeline-destination-label', target === 'kinesis' ? 'DESTINATION: AMAZON KINESIS STREAM' : 'DESTINATION: DIRECT LOCAL (/predict)');
       setTxt('manual-dest-text', target === 'kinesis' ? 'Amazon Kinesis (pm-sensor-stream)' : 'Local REST API (/predict)');
-
-      const isKinesis = target === 'kinesis';
-      document.getElementById('p-step-2').classList.toggle('active-stage', isKinesis);
-      document.getElementById('p-step-3').classList.toggle('active-stage', isKinesis);
 
       try {
         await fetch('/simulator/configure', {
