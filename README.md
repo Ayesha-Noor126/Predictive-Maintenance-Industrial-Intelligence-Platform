@@ -4,30 +4,30 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688?logo=fastapi&logoColor=white)](src/predictive_maintenance/api/app.py)
 [![Pydantic](https://img.shields.io/badge/Pydantic-v2.7+-E92063?logo=pydantic&logoColor=white)](src/predictive_maintenance/schemas/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.4+-F7931E?logo=scikit-learn&logoColor=white)](src/predictive_maintenance/ml/)
-[![AWS](https://img.shields.io/badge/AWS-Serverless%20Architecture-232F3E?logo=amazon-aws&logoColor=white)](docs/deployment_guide.md)
+[![AWS](https://img.shields.io/badge/AWS-CDK%20%26%20Serverless-232F3E?logo=amazon-aws&logoColor=white)](aws/cdk/app.py)
 [![Tests](https://img.shields.io/badge/Tests-157%20Passed-22C55E?logo=pytest&logoColor=white)](tests/)
 
-An enterprise-grade, end-to-end industrial predictive maintenance platform integrating **batch processing** (AI4I 2020 predictive maintenance dataset), **real-time streaming** (multi-machine virtual simulator), **calibrated machine learning with SHAP explainability**, **prescriptive standard operating procedures (SOPs)**, **serverless AWS cloud infrastructure**, and a **real-time SCADA control dashboard**.
+An enterprise-grade, end-to-end industrial predictive maintenance platform integrating **batch processing** (AI4I 2020 predictive maintenance dataset), **real-time streaming** (scalable multi-machine virtual simulator), **calibrated machine learning with SHAP explainability**, **prescriptive standard operating procedures (SOPs)**, **AWS cloud infrastructure (CDK + Serverless)**, and an **interactive Industrial SCADA Control Console**.
 
 ---
 
 ## 1. Executive Summary & Architecture
 
-The platform solves a fundamental problem in industrial IoT: bridging the gap between raw physical sensor streams, calibrated machine learning predictions, and actionable maintenance operations.
+The platform bridges raw physical sensor telemetry, calibrated machine learning inference, explainable diagnostics, and actionable maintenance operations in a single unified architecture.
 
 ### Dual-Mode Architecture
 The system follows a strict **dual-mode design principle**:
-- **Local Mode (`PM_RUN_MODE=local`)**: Runs entirely offline on local hardware using file-backed storage, local ML model artifacts, and in-memory streaming/DynamoDB mocks. Zero AWS credentials required, zero cloud costs.
-- **AWS Cloud Mode (`PM_RUN_MODE=aws`)**: Fully deployed to AWS (Account: `299324001845`, Region: `us-east-1`) utilizing S3, Kinesis Data Streams, AWS Lambda, DynamoDB, SNS, and CloudWatch.
+- **Local Mode (`PM_RUN_MODE=local`)**: Runs completely offline on local hardware using file-backed storage, local ML model artifacts, and in-memory streaming/DynamoDB mocks. Zero AWS credentials required, zero cloud costs.
+- **AWS Cloud Mode (`PM_RUN_MODE=aws`)**: Deployed to AWS (`us-east-1`) utilizing S3, Kinesis Data Streams, AWS Lambda, DynamoDB, SNS, CloudWatch, and an EC2-hosted FastAPI SCADA console via AWS CDK.
 
 ### End-to-End System Topology
 
-```
+```text
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │                                   DATA SOURCES                                         │
 │                                                                                        │
 │   Historical AI4I 2020 CSV                         Multi-Machine Virtual Simulator     │
-│   (10,000 milling records)                        (MACHINE_001..NNN / Types L, M, H)   │
+│   (10,000 milling records)                        (MACHINE_001..020 / Types L, M, H)   │
 └──────────────────┬─────────────────────────────────────────────────┬───────────────────┘
                    │                                                 │
                    ▼                                                 ▼
@@ -37,7 +37,7 @@ The system follows a strict **dual-mode design principle**:
 │ • Raw Ingestion: S3 bronze lake      │          │ • Amazon Kinesis: pm-sensor-stream   │
 │ • Domain Feature Engineering         │          │ • Partitioning: machine_id           │
 │ • Clean Parquet: S3 silver lake      │          │ • Lambda Consumer: pm-stream-consumer│
-│ • Offline Model Training (XGB/RF)    │          │ • Archival: pm-archive-consumer (S3) │
+│ • Offline Model Training (RF / XGB)  │          │ • Archival: pm-archive-consumer (S3) │
 └──────────────────┬───────────────────┘          └──────────────────┬───────────────────┘
                    │                                                 │
                    └───────────────────────┬─────────────────────────┘
@@ -60,7 +60,7 @@ The system follows a strict **dual-mode design principle**:
 │                                                                                        │
 │  • Hot Store:   Amazon DynamoDB (pm-predictions, GSI: RiskLevelIndex, TTL: 90 days)    │
 │  • Alarms:      Amazon SNS (pm-alerts) + CloudWatch Alarms (Latency, Error Rates)       │
-│  • SCADA UI:    Interactive Dashboard (FastAPI REST API, Real-Time Gauges, Scalable)  │
+│  • SCADA UI:    Aerodyne Industrial Console (FastAPI REST API, Real-Time Gauges, EC2)  │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -72,26 +72,35 @@ The system follows a strict **dual-mode design principle**:
 predictive-maintenance-platform/
 ├── aws/                                  # AWS infrastructure & serverless definitions
 │   ├── cdk/                              # AWS Cloud Development Kit (CDK) IaC application
-│   │   ├── app.py                        # Complete multi-tier CDK Stack definition
+│   │   ├── app.py                        # Production CDK Stack (EC2, EIP, IAM, SG, CloudWatch)
 │   │   └── cdk.json                      # CDK configuration
-│   ├── lambda/                           # Serverless Lambda function handlers
+│   ├── lambda/                           # Serverless Lambda function handlers & deploy scripts
 │   │   ├── stream_consumer.py            # Kinesis stream processor & real-time inference
 │   │   ├── archive_consumer.py           # S3 raw JSON hourly partition archiver
 │   │   └── inference_lambda.py           # Standalone inference endpoint Lambda
 │   ├── dynamodb/                         # DynamoDB setup scripts & table specs
 │   ├── cloudwatch/                       # CloudWatch alarms, metrics & dashboards
-│   └── glue/                             # AWS Glue PySpark ETL scripts
-├── configs/                              # Configuration files (model thresholds, logging)
+│   ├── glue/                             # AWS Glue PySpark ETL scripts
+│   ├── sagemaker/                        # SageMaker inference wrapper & packaging scripts
+│   └── bedrock/                          # Bedrock Knowledge Base setup script
+├── configs/                              # YAML configuration files (model, settings, simulation)
 ├── data/                                 # Local filesystem data lake
 │   ├── raw/                              # AI4I raw CSV files
 │   ├── processed/                        # Cleaned records
 │   └── features/                         # Engineered Parquet feature store
 ├── docs/                                 # Architecture & operational documentation
-│   ├── deployment_guide.md               # Step-by-step production deployment manual
 │   ├── dataset_profile.md                # AI4I physical dataset profiling & statistics
 │   └── manuals/                          # Industrial SOP operating manuals for failure modes
-├── models/                               # Serialized ML artifacts
-│   └── approved_model.joblib             # Production Calibrated Random Forest model
+├── grafana/                              # Grafana dashboard export JSON
+├── models/                               # Serialized ML artifacts & metadata
+│   ├── approved_model.joblib             # Production Calibrated Random Forest model
+│   └── approved_model_metadata.json      # Threshold, hyperparameters & evaluation metrics
+├── screen-shot/                          # Dashboard UI screenshots
+│   ├── dashboard.png                     # Fleet Overview (KPI cards & machine grid)
+│   ├── dashboard02.png                   # Fleet Overview (LOW / MEDIUM / HIGH risk units)
+│   ├── machine-telemetry.png             # Machine Telemetry, SHAP & Failure Probability chart
+│   ├── simulator-pipeline.png            # Simulator & Pipeline control panel
+│   └── prediction-history.png            # Unified Prediction History log with provenance
 ├── scripts/                              # Executable CLI utility scripts
 │   ├── run_dashboard.py                  # Launch SCADA dashboard server (http://127.0.0.1:8000)
 │   ├── run_simulator.py                  # Multi-machine sensor simulator (CLI / Kinesis)
@@ -104,11 +113,12 @@ predictive-maintenance-platform/
 ├── src/predictive_maintenance/           # Production Python package source code
 │   ├── api/                              # REST API presentation tier
 │   │   ├── app.py                        # FastAPI application & REST route definitions
-│   │   └── static/index.html             # Industrial SCADA dashboard frontend
+│   │   └── static/index.html             # Aerodyne Industrial SCADA dashboard frontend
 │   ├── schemas/                          # Pydantic v2 data contracts
 │   │   ├── sensor_schema.py              # SensorReading, DataSource, MachineType contracts
 │   │   ├── prediction_schema.py          # PredictionResult, RiskLevel, FailureMode, Recommendation
 │   │   └── validation.py                 # Strict schema validators & error aggregators
+│   ├── ingestion/                        # Batch CSV ingestion & lake adapters
 │   ├── processing/                       # Feature engineering & preprocessing
 │   │   ├── data_cleaning.py              # Outlier detection, Kelvin checks, null handling
 │   │   └── feature_engineering.py        # Domain features (ΔT, Power, Overstrain, One-hot)
@@ -116,7 +126,7 @@ predictive-maintenance-platform/
 │   │   ├── train.py                      # Multi-model training (LogReg, RF, XGBoost)
 │   │   ├── evaluate.py                   # Precision-Recall AUC & threshold calibration
 │   │   ├── explain.py                    # SHAP TreeExplainer integration
-│   │   ├── inference.py                  # High-throughput vectorised inference engine
+│   │   ├── inference.py                  # High-throughput vectorized inference engine
 │   │   └── model_loader.py               # ModelArtifact encapsulation
 │   ├── services/                         # Core orchestration services
 │   │   ├── prediction_service.py         # Unified PredictionService (Local / Lambda URL)
@@ -128,6 +138,7 @@ predictive-maintenance-platform/
 │   │   └── kinesis_producer.py           # Boto3 Kinesis Producer & Local Mock Queue
 │   ├── recommendations/                  # Prescriptive engineering recommendations
 │   │   ├── rule_engine.py                # Deterministic failure-mode SOP mapper
+│   │   ├── bedrock_client.py             # Optional Amazon Bedrock SOP retrieval client
 │   │   └── recommendation_service.py     # Recommendation enricher
 │   └── storage/                          # Data persistence adapters
 │       ├── dynamodb_storage.py           # Amazon DynamoDB adapter & Local Mock
@@ -138,35 +149,32 @@ predictive-maintenance-platform/
 
 ---
 
-## 3. The 9 Implementation Phases
+## 3. Core Platform Capabilities & Architecture Layers
 
-The platform was built incrementally across 9 development phases:
+The platform is organized into six modular engineering layers with strict separation of concerns and full offline-to-cloud parity:
 
-| Phase | Title | Key Deliverables | Tests |
-|---|---|---|---|
-| **Phase 1** | Foundation & Data Contract | `SensorReading`, `PredictionResult`, Pydantic v2 strict schemas, physical sanity checks | 26 |
-| **Phase 2** | Batch Ingestion & S3 Lake | AI4I CSV adapter, statistical profiling, local data lake partitioning, S3 storage | 53 |
-| **Phase 3** | Feature Engineering | Physics-grounded domain features ($\Delta T$, Power, Overstrain), parity between batch & streaming | 67 |
-| **Phase 4** | ML Training & Calibration | Random Forest, Logistic Regression, XGBoost, Precision-Recall AUC tuning, SHAP explainability | 75 |
-| **Phase 5** | Unified Prediction Service | FastAPI REST API (`/predict`, `/predict/batch`, `/model/info`, `/health`), Docker readiness | 87 |
-| **Phase 6** | Real-Time Streaming | Multi-machine virtual simulator, Kinesis Producer, Lambda stream consumer, S3 archiver | 96 |
-| **Phase 7** | CloudWatch & Monitoring | Custom metric namespace `PredictiveMaintenance`, P95 latency alarms, operational dashboard | 108 |
-| **Phase 8** | Hot Storage & Notifications | DynamoDB hot store (`pm-predictions`, GSI, TTL), SNS topic (`pm-alerts`), deterministic SOPs | 157 |
-| **Phase 9** | Industrial SCADA Console | Real-time frontend, in-process fleet controller, scalable fleet (1-20 units), CDK IaC | **157** |
+| Layer | Module Scope | Key Capabilities |
+|---|---|---|
+| **Data Contracts & Validation** | `schemas/`, `ingestion/` | Strict Pydantic v2 `SensorReading` and `PredictionResult` contracts (`extra="forbid"`), physical sanity bounds (Kelvin temperatures, positive RPM/torque), and batch AI4I CSV ingestion. |
+| **Lakehouse & Feature Engineering** | `processing/`, `storage/s3_storage.py`, `aws/glue/` | Deterministic physics-grounded feature transforms ($\Delta T$, mechanical power, overstrain factor, variant one-hot encoding) with guaranteed batch-to-streaming parity. |
+| **Calibrated ML & Explainability** | `ml/`, `models/` | Class-weighted `RandomForestClassifier` calibrated via Precision-Recall AUC (`0.9430`, threshold `0.7327`), vectorized scoring, and per-prediction SHAP `TreeExplainer` feature attributions. |
+| **Streaming Telemetry & Serverless Compute** | `simulator/`, `services/simulation_manager.py`, `aws/lambda/` | Scalable multi-machine physics simulator (1–20 units), toggleable routing between local `/predict` and Amazon Kinesis Data Streams (`pm-sensor-stream`), plus Lambda stream and S3 archival consumers. |
+| **Prescriptive SOPs, Storage & Alerting** | `recommendations/`, `storage/dynamodb_storage.py`, `services/alert_service.py` | Deterministic 5-mode AI4I maintenance recommendations backed by `docs/manuals/`, Amazon DynamoDB hot storage (`pm-predictions` with 90-day TTL and `RiskLevelIndex` GSI), Amazon SNS incident alerts, and CloudWatch alarms. |
+| **SCADA Console & Infrastructure as Code** | `api/`, `aws/cdk/` | FastAPI REST service and responsive Aerodyne SCADA frontend deployed to AWS via `AerodynePlatformDeploymentStack` (EC2, static Elastic IP, least-privilege IAM role, Security Group, and CloudWatch health checks). |
 
 ---
 
 ## 4. Machine Learning & Physical Domain Engineering
 
 ### A. Physical Domain Features
-Milling machine failure cannot be reliably diagnosed from raw sensor readings alone. The platform engineers three critical physics-grounded interaction features:
+Milling machine failure cannot be reliably diagnosed from raw sensor readings alone. The platform engineers three physics-grounded interaction features:
 
 1. **Thermal Differential ($\Delta T$ in Kelvin)**:
    $$\Delta T = T_{\text{process}} - T_{\text{air}}$$
    Healthy operation maintains $\Delta T \approx 10\text{ K}$. When $\Delta T < 8.6\text{ K}$ and rotational speed is below $1380\text{ RPM}$, heat dissipation failure (**HDF**) occurs.
 2. **Mechanical Power (Watts)**:
    $$P_{\text{mech}} = \tau \times \omega = \text{Torque (Nm)} \times \left(\text{Speed (RPM)} \times \frac{2\pi}{60}\right)$$
-   Normal milling consumes $1500\text{ W} - 7000\text{ W}$. Power outside $3500\text{ W} - 9000\text{ W}$ triggers power failure (**PWF**).
+   Normal milling operates safely within $3500\text{ W} - 9000\text{ W}$. Power outside this envelope triggers power failure (**PWF**).
 3. **Overstrain Factor**:
    $$\text{Overstrain} = \text{Tool Wear (min)} \times \text{Torque (Nm)}$$
    Tool breakage (**OSF**) occurs when this product exceeds variant-specific limits: $11,000\text{ min}\cdot\text{Nm}$ (Type L), $12,000$ (Type M), or $13,000$ (Type H).
@@ -192,66 +200,55 @@ When failure risk exceeds the threshold, the system classifies the acute failure
 
 ---
 
-## 5. Live AWS Cloud Infrastructure
+## 5. AWS Cloud Infrastructure & Deployment
 
-All cloud components are provisioned in **`us-east-1`** under AWS Account **`299324001845`**:
+All cloud components are provisioned in **`us-east-1`** and integrated through AWS CDK:
 
 | Component | AWS Resource Name | Specification / Configuration |
 |---|---|---|
+| **Web Console & API Host** | `AerodynePlatformDeploymentStack` | EC2 (`t3.small`, Ubuntu 24.04), static Elastic IP, Security Group (ports `80`/`8000`), IAM Instance Role (SSM + least-privilege service access) |
 | **Streaming Ingestion** | `pm-sensor-stream` | Amazon Kinesis Data Stream (1 Shard, 24h retention) |
 | **Stream Processor** | `pm-stream-consumer` | AWS Lambda (Python 3.12, 256MB, EventSource: Kinesis) |
 | **Data Archiver** | `pm-archive-consumer` | AWS Lambda (Python 3.12, batches raw JSON to S3) |
 | **Inference Service** | `pm-maintenance-inference` | AWS Lambda with Function URL for direct REST invocation |
 | **Hot Storage** | `pm-predictions` | Amazon DynamoDB (PK: `machine_id`, SK: `timestamp`, GSI: `RiskLevelIndex`, TTL: 90 days) |
 | **Alerts & Pager** | `pm-alerts` | Amazon SNS Topic (Email & Lambda subscribers) |
-| **Monitoring** | `pm-operational-dashboard` | Amazon CloudWatch Dashboard + P95 Latency & Error Alarms |
-| **Data Lake** | `pm-data-lake-299324001845` | Amazon S3 bucket (`raw/`, `features/`, `archive/`) |
-| **Infrastructure as Code** | [`aws/cdk/app.py`](file:///home/dev/Downloads/predictive-maintenance-platform-phase1/predictive-maintenance-platform/aws/cdk/app.py) | Full AWS CDK multi-tier deployment stack |
+| **Monitoring** | `pm-operational-dashboard` | Amazon CloudWatch Dashboard + EC2 Status Check & P95 Latency/Error Alarms |
+| **Data Lake** | `pm-data-lake-dev-20260` | Amazon S3 bucket (`raw/`, `features/`, `archive/`, `deploy/`) |
+| **Infrastructure as Code** | [`aws/cdk/app.py`](aws/cdk/app.py) | AWS CDK stack importing existing data/streaming resources and provisioning public console hosting |
 
 ---
 
-## 6. Industrial SCADA Dashboard & Control Center
+## 6. Industrial SCADA Dashboard & Screenshots
 
-The dashboard served at `http://127.0.0.1:8000/` provides complete operational visibility and control:
+The **Aerodyne Industrial Intelligence Console** (served locally at `http://127.0.0.1:8000/` or publicly via Elastic IP on AWS) provides four dedicated operational views:
 
-```
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ AERODYNE INDUSTRIAL PREDICTIVE INTELLIGENCE CONSOLE                 MODEL v1.0.0 READY │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│ 7-STAGE PIPELINE: [Simulator] ──► [Kinesis] ──► [Lambda] ──► [ML] ──► [SOP] ──► [Dynamo]│
-├──────────────────────────┬──────────────────────────┬──────────────────────────────────┤
-│ FLEET MONITORED: 3 Units │ MODEL PR-AUC: 0.943      │ EMITTED EVENTS: 42 (2.0s tick)   │
-├──────────────────────────┴──────────────────────────┴──────────────────────────────────┤
-│ [🔄 CONTINUOUS SIMULATOR STREAMER]               [🧪 MANUAL TEST INJECTION]            │
-│ Target: [⚡ Local] [☁️ AWS Kinesis]                Target: Local REST / Kinesis Stream  │
-│ Mode: Normal / Abnormal / High-Risk              Buttons: 🟢 Normal 🟡 Thermal 🔴 TWF │
-│ Fleet: Scalable 3, 5, 8, 12 Machines                                                   │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│ ACTIVE MACHINE GAUGES: [MACHINE_001 (M)] [MACHINE_002 (L)] [MACHINE_003 (H)] ...      │
-│ • Rotational Speed (RPM)  • Torque (Nm)  • Thermal Differential (ΔK)  • Tool Wear (min)│
-│ • Live Time-Series Risk Probability Chart with Decision Threshold Marker (0.733)       │
-├──────────────────────────────────────────────────────┬─────────────────────────────────┤
-│ DIAGNOSIS & SHAP ATTRIBUTION                         │ PRESCRIPTIVE SOP RECOMMENDATIONS│
-│ Risk Probability: 98.9% (HIGH RISK)                  │ 1. Halt machine immediately.    │
-│ Failure Modes: [TWF] [PWF] [OSF]                     │ 2. Replace cutting tool.        │
-│ SHAP Contributions: Tool Wear (+0.312), Torque (+0.1)│ 3. Inspect spindle alignment.   │
-├──────────────────────────────────────────────────────┴─────────────────────────────────┤
-│ UNIFIED PREDICTION LOG: Filter by [ALL] [☁️ AWS DYNAMODB] [⚡ LOCAL STREAM] [🧪 MANUAL]  │
-│ Timestamp | Machine | Provenance | Failure Prob | Risk | Modes | Primary SOP Action   │
-└────────────────────────────────────────────────────────────────────────────────────────┘
-```
+### 1. Fleet Overview (`Fleet Overview`)
+Displays top-level KPI summary cards (**Active Fleet**, **Fleet Health State**, and **DynamoDB Hot Store** record count), risk severity filters (`All Units`, `Healthy`, `Warning`, `Critical`), and a scalable grid of virtual milling machines (`MACHINE_001` through `MACHINE_016+`) color-coded by risk classification.
 
-### Key Frontend Features:
-1. **Clear Routing Visualization**: Instantly toggle between **Local REST scoring** (offline, instant) and **AWS Kinesis cloud ingestion** (Kinesis $\rightarrow$ Lambda $\rightarrow$ DynamoDB $\rightarrow$ SNS).
-2. **Dynamic Fleet Scaling**: Scale from 3 up to 12 machines dynamically without restarts. Machine selector tabs are derived from `/simulator/machines`.
-3. **Explicit Provenance Tags**: Every prediction is tagged with its true origin:
-   - `☁️ AWS DYNAMODB`: Processed through the live cloud stream and retrieved from DynamoDB.
-   - `⚡ LOCAL STREAM`: Generated by the background virtual simulator.
-   - `🧪 MANUAL TEST`: Injected via test buttons for instant calibration.
-4. **Calibrated Physics Scenarios**:
-   - 🟢 **Normal**: $1520\text{ RPM}$, $40\text{ Nm}$, wear $15\text{ min}$, $\Delta T = 10\text{ K}$ $\rightarrow$ **LOW risk** ($0.11\%$), 0 failure modes.
-   - 🟡 **Abnormal Thermal Stress**: $1340\text{ RPM}$, $54\text{ Nm}$, wear $85\text{ min}$, $\Delta T = 8.2\text{ K}$ $\rightarrow$ **MEDIUM risk** ($46.5\%$), **HDF** failure mode.
-   - 🔴 **Critical Tool Failure**: $1350\text{ RPM}$, $68\text{ Nm}$, wear $208\text{ min}$ $\rightarrow$ **HIGH risk** ($98.9\%$), **TWF**, **PWF**, **OSF** failure modes.
+![Fleet Overview — KPI Header & Machine Grid](screen-shot/dashboard.png)
+
+![Fleet Overview — Multi-Severity Machine Cards](screen-shot/dashboard02.png)
+
+### 2. Machine Telemetry & Diagnostics (`Machine Telemetry`)
+Provides deep inspection for any selected unit with **Physical Condition Gauges** (Rotational Speed, Operating Torque, Thermal $\Delta T$, Cumulative Tool Wear), a live **Failure Probability History** trend chart marked with the calibrated `73.27%` decision threshold, **AI4I Physical Failure Modes Diagnosis**, **Top SHAP Feature Contributions**, and **Prescriptive SOP Maintenance Actions**.
+
+![Machine Telemetry & SHAP Diagnostics](screen-shot/machine-telemetry.png)
+
+### 3. Simulator & Pipeline Control (`Simulator & Pipeline`)
+Separates continuous background fleet simulation from single-event test injection. Operators can dynamically switch the **Telemetry Destination** between **Local FastAPI (`/predict`)** and **AWS Kinesis Stream (`pm-sensor-stream`)**, configure the operating scenario (`Normal`, `Abnormal`, `High Risk`), scale fleet size, adjust streaming tick rates, and inject calibrated test events (`Normal`, `Thermal`, `Critical`).
+
+![Simulator & Pipeline Control Center](screen-shot/simulator-pipeline.png)
+
+### 4. Unified Prediction History (`Prediction History`)
+Presents a filterable time-series audit log combining records queried from **Amazon DynamoDB**, **Local Stream**, and **Manual Tests** with explicit provenance badges, failure probabilities, active failure modes, and primary prescribed engineering actions.
+
+![Unified Prediction History Log](screen-shot/prediction-history.png)
+
+### Calibrated Physics Scenarios
+- **Normal**: $1520\text{ RPM}$, $40\text{ Nm}$, wear $15\text{ min}$, $\Delta T = 10\text{ K}$ $\rightarrow$ **LOW risk** ($< 1\%$), 0 failure modes.
+- **Abnormal (Thermal Stress)**: $1340\text{ RPM}$, $54\text{ Nm}$, wear $85\text{ min}$, $\Delta T = 8.2\text{ K}$ $\rightarrow$ **MEDIUM risk** ($\approx 46\%$), **HDF** failure mode.
+- **Critical (High Risk)**: $1350\text{ RPM}$, $68\text{ Nm}$, wear $208\text{ min}$ $\rightarrow$ **HIGH risk** ($> 95\%$), **TWF**, **PWF**, **OSF** failure modes.
 
 ---
 
@@ -289,7 +286,7 @@ Open your browser at **`http://127.0.0.1:8000/`**. Interactive OpenAPI documenta
 Execute the comprehensive test suite verifying schemas, data cleaning, features, models, inference, recommendations, simulator, DynamoDB, S3, and alert services:
 ```bash
 pytest tests/ -v
-# Output: 157 passed in ~3.5s
+# Output: 157 passed
 ```
 
 ### 4. Running CLI Simulator Scripts
@@ -315,7 +312,7 @@ pytest tests/ -v
 | `GET` | `/` | Serves the interactive Industrial SCADA Dashboard |
 | `GET` | `/health` | Health check, model status, version, and calibrated threshold |
 | `GET` | `/model/info` | Model metadata, feature names, evaluation metrics, and hyperparameters |
-| `GET` | `/pipeline/status` | Verified real-time operational status for all 7 pipeline stages |
+| `GET` | `/pipeline/status` | Verified real-time operational status across pipeline stages |
 | `GET` | `/aws/status` | Real-time connectivity checks for Kinesis, DynamoDB, and SNS |
 | `GET` | `/history` | Query combined prediction history from DynamoDB and local memory |
 | `POST` | `/predict` | Predict failure risk and SHAP contributions for a single `SensorReading` |
