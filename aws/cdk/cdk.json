@@ -1,5 +1,5 @@
 {
-  "app": "python3 app.py",
+  "app": "../../.venv/bin/python app.py",
   "watch": {
     "include": [
       "**"
@@ -15,7 +15,6 @@
     ]
   },
   "context": {
-    "@aws-cdk/core:enableStackNameDuplicates": "true",
     "aws-cdk:enableDiffNoFail": "true"
   }
 }
